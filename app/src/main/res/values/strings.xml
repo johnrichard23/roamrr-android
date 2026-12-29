@@ -25,7 +25,12 @@
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_continue_facebook">Continue with Facebook</string>
     <string name="auth_continue_apple">Continue with Apple</string>
-    <string name="auth_privacy_note">Split expenses, share live location when you choose, and travel offline.</string>
+    <string name="auth_hero_subtitle">Plans, maps, splits, and bookings — all in one pocket.</string>
+    <string name="auth_hero_image_desc">Calm coastal mountain bay at golden hour dusk</string>
+    <string name="auth_legal_prefix">By continuing you agree to our </string>
+    <string name="auth_terms">Terms</string>
+    <string name="auth_legal_and"> &amp; </string>
+    <string name="auth_privacy_policy">Privacy Policy</string>
 
     <!-- Balance & Sync States -->
     <string name="balance_owed_to_you">owed to you</string>
