@@ -67,39 +67,41 @@ fun WelcomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Upper atmospheric full-bleed hero (~64% height)
+        // Full-bleed atmospheric dusk hero extending cleanly behind the sheet's rounded corners
+        Image(
+            painter = painterResource(id = R.drawable.welcome_dusk_hero),
+            contentDescription = stringResource(R.string.auth_hero_image_desc),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.78f)
+                .align(Alignment.TopCenter)
+        )
+
+        // Top & bottom scrim for WCAG AA contrast
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.65f)
+                .fillMaxHeight(0.78f)
                 .align(Alignment.TopCenter)
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.welcome_dusk_hero),
-                contentDescription = stringResource(R.string.auth_hero_image_desc),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            // Top & bottom scrim for WCAG AA contrast
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.35f),
-                            0.45f to Color.Black.copy(alpha = 0.20f),
-                            1.0f to Color.Black.copy(alpha = 0.75f)
-                        )
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to Color.Black.copy(alpha = 0.35f),
+                        0.45f to Color.Black.copy(alpha = 0.20f),
+                        1.0f to Color.Black.copy(alpha = 0.75f)
                     )
-            )
+                )
+        )
 
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Hero foreground copy pinned directly above the rounded auth sheet
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .weight(1f)
                     .statusBarsPadding()
                     .padding(horizontal = RoamrrSpacing.PageMargin)
-                    .padding(top = RoamrrSpacing.Sm, bottom = 52.dp),
+                    .padding(top = RoamrrSpacing.Sm, bottom = RoamrrSpacing.Xl),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
@@ -159,17 +161,13 @@ fun WelcomeScreen(
                     )
                 }
             }
-        }
 
-        // Overlapping rounded warm paper auth sheet
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter),
-            shape = AuthSheetShape,
-            color = MaterialTheme.colorScheme.background,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
+            // Overlapping rounded warm paper auth sheet directly over the dusk photo
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = AuthSheetShape,
+                color = MaterialTheme.colorScheme.background
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -271,6 +269,7 @@ fun WelcomeScreen(
                     modifier = Modifier.padding(top = RoamrrSpacing.Xs)
                 )
             }
+        }
         }
     }
 }
