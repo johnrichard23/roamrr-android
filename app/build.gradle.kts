@@ -2,14 +2,24 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
+
+fun loadEnvConfig(name: String): Properties =
+    Properties().apply {
+        rootProject.file("config/$name.properties").inputStream().use(::load)
+    }
+
+val devEnv = loadEnvConfig("dev")
+val uatEnv = loadEnvConfig("uat")
+val prodEnv = loadEnvConfig("prod")
 
 val secretsFile = rootProject.file("secrets.properties")
 val secrets = Properties().apply {
     if (secretsFile.exists()) {
-        secretsFile.inputStream().use { load(it) }
+        secretsFile.inputStream().use(::load)
     }
 }
 
@@ -18,12 +28,16 @@ fun secretFor(key: String): String =
 
 android {
     namespace = "com.roamrr"
-    compileSdk = 35
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
 
     defaultConfig {
         applicationId = "com.roamrr"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
     }
@@ -33,20 +47,29 @@ android {
         create("dev") {
             dimension = "environment"
             applicationIdSuffix = ".dev"
-            resValue("string", "app_name", "Roamrr Dev")
+            resValue("string", "app_name", devEnv.getProperty("APP_DISPLAY_NAME"))
+            buildConfigField("String", "ENVIRONMENT", "\"dev\"")
+            buildConfigField("String", "DEEP_LINK_SCHEME", "\"${devEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField("String", "MAP_STYLE_URL", "\"${devEnv.getProperty("MAP_STYLE_URL")}\"")
             buildConfigField("String", "SUPABASE_URL", "\"${secretFor("dev.supabase.url")}\"")
             buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secretFor("dev.supabase.anonKey")}\"")
         }
         create("uat") {
             dimension = "environment"
             applicationIdSuffix = ".uat"
-            resValue("string", "app_name", "Roamrr UAT")
+            resValue("string", "app_name", uatEnv.getProperty("APP_DISPLAY_NAME"))
+            buildConfigField("String", "ENVIRONMENT", "\"uat\"")
+            buildConfigField("String", "DEEP_LINK_SCHEME", "\"${uatEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField("String", "MAP_STYLE_URL", "\"${uatEnv.getProperty("MAP_STYLE_URL")}\"")
             buildConfigField("String", "SUPABASE_URL", "\"${secretFor("uat.supabase.url")}\"")
             buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secretFor("uat.supabase.anonKey")}\"")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "Roamrr")
+            resValue("string", "app_name", prodEnv.getProperty("APP_DISPLAY_NAME"))
+            buildConfigField("String", "ENVIRONMENT", "\"prod\"")
+            buildConfigField("String", "DEEP_LINK_SCHEME", "\"${prodEnv.getProperty("DEEP_LINK_SCHEME")}\"")
+            buildConfigField("String", "MAP_STYLE_URL", "\"${prodEnv.getProperty("MAP_STYLE_URL")}\"")
             buildConfigField("String", "SUPABASE_URL", "\"${secretFor("prod.supabase.url")}\"")
             buildConfigField("String", "SUPABASE_ANON_KEY", "\"${secretFor("prod.supabase.anonKey")}\"")
         }
@@ -68,14 +91,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
+}
+
+detekt {
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 dependencies {
