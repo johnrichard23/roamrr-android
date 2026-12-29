@@ -34,4 +34,27 @@
     <string name="sync_waiting">Waiting to sync</string>
     <string name="sync_preview">Preview</string>
     <string name="env_build_badge">%1$s build</string>
+
+    <!-- Trips Home -->
+    <string name="trips_greeting">Your trips</string>
+    <string name="trips_upcoming">Upcoming</string>
+    <string name="trips_past">Past trips</string>
+    <string name="trips_dates_tbd">Dates not decided yet</string>
+    <string name="trips_traveler_count">%1$d travelers</string>
+    <string name="trips_solo">Just you</string>
+    <string name="trips_status_planning">Planning</string>
+    <string name="trips_status_active">On the trip</string>
+    <string name="trips_status_past">Ended</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_section">Traveler pass</string>
+    <string name="settings_preferences_section">Preferences</string>
+    <string name="settings_connected_accounts">Connected accounts</string>
+    <string name="settings_currency">Default currency</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_privacy">Privacy &amp; data</string>
+    <string name="settings_export_data">Export my data</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_english">English</string>
 </resources>
