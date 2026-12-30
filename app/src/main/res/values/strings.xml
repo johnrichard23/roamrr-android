@@ -68,4 +68,17 @@
     <string name="settings_help_diagnostics">Help &amp; diagnostics</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_synced_version">Synced · v%1$s</string>
+
+    <!-- Create Trip -->
+    <string name="create_trip_title">New trip</string>
+    <string name="create_trip_edit_cover">Edit cover</string>
+    <string name="create_trip_default_name">Sagada weekend</string>
+    <string name="create_trip_name_placeholder">Trip name</string>
+    <string name="create_trip_add_dates">Add dates</string>
+    <string name="create_trip_sample_dates">Nov 20–22</string>
+    <string name="create_trip_with_friends">With friends</string>
+    <string name="create_trip_just_me">Just me</string>
+    <string name="create_trip_invite_hint">Invite link &amp; 8-letter code ready after saving</string>
+    <string name="create_trip_solo_hint">Solo trip — invite friends anytime later</string>
+    <string name="create_trip_created_snackbar">Created %1$s</string>
 </resources>

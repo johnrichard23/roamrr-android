@@ -17,21 +17,28 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.roamrr.BuildConfig
 import com.roamrr.R
 import com.roamrr.auth.WelcomeScreen
 import com.roamrr.core.AppEnvironment
+import com.roamrr.data.CreateTripDraft
 import com.roamrr.data.MockData
+import com.roamrr.data.MockTrip
+import com.roamrr.data.TripStatus
 import com.roamrr.settings.SettingsScreen
+import com.roamrr.trips.CreateTripScreen
 import com.roamrr.trips.TripsHomeScreen
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 private enum class RootTab {
     TRIPS,
@@ -57,8 +64,24 @@ fun RoamrrApp(environment: AppEnvironment) {
 @Composable
 private fun SignedInShell(onSignOut: () -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(RootTab.TRIPS) }
+    var showCreateTrip by rememberSaveable { mutableStateOf(false) }
+    val trips = remember { mutableStateListOf<MockTrip>().apply { addAll(MockData.trips) } }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+
+    if (showCreateTrip) {
+        CreateTripScreen(
+            onCancel = { showCreateTrip = false },
+            onCreateTrip = { draft ->
+                trips.add(0, draft.toMockTrip())
+                showCreateTrip = false
+                val msg = context.getString(R.string.create_trip_created_snackbar, draft.title)
+                scope.launch { snackbarHostState.showSnackbar(msg) }
+            }
+        )
+        return
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -72,10 +95,8 @@ private fun SignedInShell(onSignOut: () -> Unit) {
     ) { innerPadding ->
         when (selectedTab) {
             RootTab.TRIPS -> TripsHomeScreen(
-                trips = MockData.trips,
-                onCreateTrip = {
-                    scope.launch { snackbarHostState.showSnackbar("New trip coming next") }
-                },
+                trips = trips.toList(),
+                onCreateTrip = { showCreateTrip = true },
                 onSeeAllPast = {
                     scope.launch { snackbarHostState.showSnackbar("Past trips list coming next") }
                 },
@@ -87,7 +108,7 @@ private fun SignedInShell(onSignOut: () -> Unit) {
 
             RootTab.SETTINGS -> SettingsScreen(
                 me = MockData.me,
-                tripCount = MockData.trips.size,
+                tripCount = trips.size,
                 appVersion = BuildConfig.VERSION_NAME,
                 onActionClick = { item ->
                     scope.launch { snackbarHostState.showSnackbar("$item coming next") }
@@ -97,6 +118,20 @@ private fun SignedInShell(onSignOut: () -> Unit) {
             )
         }
     }
+}
+
+private fun CreateTripDraft.toMockTrip(): MockTrip {
+    val datePart = dateLabel ?: "Dates not decided yet"
+    val modePart = if (isGroup) "Group trip" else "Solo trip"
+    return MockTrip(
+        id = "t-${UUID.randomUUID()}",
+        title = title,
+        subtitle = "$datePart · $modePart",
+        status = TripStatus.UPCOMING,
+        coverResId = coverResId,
+        currencyCode = currencyCode,
+        members = listOf(MockData.me)
+    )
 }
 
 @Composable
