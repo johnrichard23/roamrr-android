@@ -31,6 +31,14 @@ data class MockTrip(
     val members: List<MockMember> = emptyList()
 )
 
+data class CreateTripDraft(
+    val title: String,
+    val currencyCode: String,
+    val dateLabel: String?,
+    val isGroup: Boolean,
+    @param:DrawableRes val coverResId: Int
+)
+
 object MockData {
     val me = MockMember(id = "m-1", name = "Ana Reyes", colorIndex = 0)
 
