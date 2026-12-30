@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.roamrr.BuildConfig
 import com.roamrr.R
 import com.roamrr.auth.WelcomeScreen
 import com.roamrr.core.AppEnvironment
@@ -86,6 +87,11 @@ private fun SignedInShell(onSignOut: () -> Unit) {
 
             RootTab.SETTINGS -> SettingsScreen(
                 me = MockData.me,
+                tripCount = MockData.trips.size,
+                appVersion = BuildConfig.VERSION_NAME,
+                onActionClick = { item ->
+                    scope.launch { snackbarHostState.showSnackbar("$item coming next") }
+                },
                 onSignOut = onSignOut,
                 modifier = Modifier.padding(innerPadding)
             )
