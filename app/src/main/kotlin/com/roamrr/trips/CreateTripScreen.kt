@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -124,13 +125,15 @@ fun CreateTripScreen(
         dateLabel = if (hasDates) sampleDates else null,
         isGroup = isGroup
     )
-    val posterActions = PosterActions(
-        onTitleChange = { title = it },
-        onCycleCover = { coverIndex = (coverIndex + 1) % CoverOptions.size },
-        onCycleCurrency = { currencyIndex = (currencyIndex + 1) % CurrencyOptions.size },
-        onToggleDates = { hasDates = !hasDates },
-        onToggleCompanions = { isGroup = !isGroup }
-    )
+    val posterActions = remember {
+        PosterActions(
+            onTitleChange = { title = it },
+            onCycleCover = { coverIndex = (coverIndex + 1) % CoverOptions.size },
+            onCycleCurrency = { currencyIndex = (currencyIndex + 1) % CurrencyOptions.size },
+            onToggleDates = { hasDates = !hasDates },
+            onToggleCompanions = { isGroup = !isGroup }
+        )
+    }
 
     Column(
         modifier = modifier

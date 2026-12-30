@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +28,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +81,7 @@ private fun SignedInShell(onSignOut: () -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(RootTab.TRIPS) }
     var showCreateTrip by rememberSaveable { mutableStateOf(false) }
     val trips = remember { mutableStateListOf<MockTrip>().apply { addAll(MockData.trips) } }
+    val tripsSnapshot by remember { derivedStateOf { trips.toList() } }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -95,7 +99,7 @@ private fun SignedInShell(onSignOut: () -> Unit) {
         ) { innerPadding ->
             when (selectedTab) {
                 RootTab.TRIPS -> TripsHomeScreen(
-                    trips = trips.toList(),
+                    trips = tripsSnapshot,
                     onCreateTrip = { showCreateTrip = true },
                     onSeeAllPast = {
                         scope.launch { snackbarHostState.showSnackbar("Past trips list coming next") }
@@ -132,6 +136,43 @@ private fun SignedInShell(onSignOut: () -> Unit) {
     }
 }
 
+private val ModalScrimEnter = fadeIn(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetPresentMs,
+        easing = RoamrrMotion.SheetPresentEasing
+    )
+)
+private val ModalScrimExit = fadeOut(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetDismissMs,
+        easing = RoamrrMotion.SheetDismissEasing
+    )
+)
+private val ModalSheetEnter = slideInVertically(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetPresentMs,
+        easing = RoamrrMotion.SheetPresentEasing
+    ),
+    initialOffsetY = { fullHeight -> fullHeight }
+) + fadeIn(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetPresentMs / 2,
+        easing = RoamrrMotion.SheetPresentEasing
+    )
+)
+private val ModalSheetExit = slideOutVertically(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetDismissMs,
+        easing = RoamrrMotion.SheetDismissEasing
+    ),
+    targetOffsetY = { fullHeight -> fullHeight }
+) + fadeOut(
+    animationSpec = tween(
+        durationMillis = RoamrrMotion.SheetDismissMs,
+        easing = RoamrrMotion.SheetDismissEasing
+    )
+)
+
 @Composable
 private fun CreateTripModalOverlay(
     visible: Boolean,
@@ -140,55 +181,21 @@ private fun CreateTripModalOverlay(
 ) {
     BackHandler(enabled = visible, onBack = onDismiss)
 
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetPresentMs,
-                easing = RoamrrMotion.SheetPresentEasing
-            )
-        ),
-        exit = fadeOut(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetDismissMs,
-                easing = RoamrrMotion.SheetDismissEasing
-            )
-        )
-    ) {
+    AnimatedVisibility(visible = visible, enter = ModalScrimEnter, exit = ModalScrimExit) {
+        val scrimInteraction = remember { MutableInteractionSource() }
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.Black.copy(alpha = 0.25f))
+                .clickable(
+                    interactionSource = scrimInteraction,
+                    indication = null,
+                    onClick = {}
+                )
         )
     }
 
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetPresentMs,
-                easing = RoamrrMotion.SheetPresentEasing
-            ),
-            initialOffsetY = { fullHeight -> fullHeight }
-        ) + fadeIn(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetPresentMs / 2,
-                easing = RoamrrMotion.SheetPresentEasing
-            )
-        ),
-        exit = slideOutVertically(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetDismissMs,
-                easing = RoamrrMotion.SheetDismissEasing
-            ),
-            targetOffsetY = { fullHeight -> fullHeight }
-        ) + fadeOut(
-            animationSpec = tween(
-                durationMillis = RoamrrMotion.SheetDismissMs,
-                easing = RoamrrMotion.SheetDismissEasing
-            )
-        )
-    ) {
+    AnimatedVisibility(visible = visible, enter = ModalSheetEnter, exit = ModalSheetExit) {
         CreateTripScreen(
             onCancel = onDismiss,
             onCreateTrip = onCreateTrip
