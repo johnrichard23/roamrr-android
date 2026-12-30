@@ -25,7 +25,12 @@
     <string name="auth_continue_google">Continue with Google</string>
     <string name="auth_continue_facebook">Continue with Facebook</string>
     <string name="auth_continue_apple">Continue with Apple</string>
-    <string name="auth_privacy_note">Split expenses, share live location when you choose, and travel offline.</string>
+    <string name="auth_hero_subtitle">Plans, maps, splits, and bookings — all in one pocket.</string>
+    <string name="auth_hero_image_desc">Calm coastal mountain bay at golden hour dusk</string>
+    <string name="auth_legal_prefix">By continuing you agree to our</string>
+    <string name="auth_terms">Terms</string>
+    <string name="auth_legal_and">&amp;</string>
+    <string name="auth_privacy_policy">Privacy Policy</string>
 
     <!-- Balance & Sync States -->
     <string name="balance_owed_to_you">owed to you</string>
@@ -34,4 +39,31 @@
     <string name="sync_waiting">Waiting to sync</string>
     <string name="sync_preview">Preview</string>
     <string name="env_build_badge">%1$s build</string>
+
+    <!-- Trips Home -->
+    <string name="trips_eyebrow">YOUR ITINERARY</string>
+    <string name="trips_title">Trips</string>
+    <string name="trips_new_trip">New trip</string>
+    <string name="trips_active_now">Active now</string>
+    <string name="trips_open">Open</string>
+    <string name="trips_upcoming">Upcoming</string>
+    <string name="trips_planned_count">%1$d planned</string>
+    <string name="trips_show_more_upcoming">Show %1$d more upcoming</string>
+    <string name="trips_show_fewer">Show fewer</string>
+    <string name="trips_past">Past</string>
+    <string name="trips_see_all">See all</string>
+    <string name="trips_all_settled">All settled</string>
+    <string name="trips_amount_left">%1$s left</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_profile_section">Traveler pass</string>
+    <string name="settings_preferences_section">Preferences</string>
+    <string name="settings_connected_accounts">Connected accounts</string>
+    <string name="settings_currency">Default currency</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_privacy">Privacy &amp; data</string>
+    <string name="settings_export_data">Export my data</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_english">English</string>
 </resources>

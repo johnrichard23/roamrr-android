@@ -76,30 +76,19 @@ fun RoamrrButton(
             }
         }
 
-        RoamrrButtonKind.Tertiary -> {
-            TextButton(
-                onClick = onClick,
-                enabled = enabled,
-                shape = PillShape,
-                contentPadding = ButtonContentPadding,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary
-                ),
-                modifier = sizedModifier
-            ) {
-                Text(text = text, style = MaterialTheme.typography.labelLarge)
-            }
-        }
-
+        RoamrrButtonKind.Tertiary,
         RoamrrButtonKind.Destructive -> {
+            val textColor = if (kind == RoamrrButtonKind.Destructive) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.primary
+            }
             TextButton(
                 onClick = onClick,
                 enabled = enabled,
                 shape = PillShape,
                 contentPadding = ButtonContentPadding,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
+                colors = ButtonDefaults.textButtonColors(contentColor = textColor),
                 modifier = sizedModifier
             ) {
                 Text(text = text, style = MaterialTheme.typography.labelLarge)
