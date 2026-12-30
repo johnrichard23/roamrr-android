@@ -1,8 +1,11 @@
 package com.roamrr.data
 
+import androidx.annotation.DrawableRes
+import com.roamrr.R
+
 enum class TripStatus {
-    PLANNING,
     ACTIVE,
+    UPCOMING,
     PAST
 }
 
@@ -16,12 +19,16 @@ data class MockMember(
 data class MockTrip(
     val id: String,
     val title: String,
-    val dateLabel: String?,
-    val currencyCode: String,
-    val myBalanceMinor: Long,
+    val subtitle: String,
     val status: TripStatus,
-    val members: List<MockMember>,
-    val isSolo: Boolean = false
+    @DrawableRes val coverResId: Int,
+    val currencyCode: String = "PHP",
+    val remainingBalanceMinor: Long = 0L,
+    val dayProgressLabel: String? = null,
+    val temperatureLabel: String? = null,
+    val nextStopLabel: String? = null,
+    val nextStopEtaLabel: String? = null,
+    val members: List<MockMember> = emptyList()
 )
 
 object MockData {
@@ -34,31 +41,73 @@ object MockData {
 
     val trips: List<MockTrip> = listOf(
         MockTrip(
-            id = "t-siargao",
-            title = "Siargao",
-            dateLabel = "Nov 4 – 8",
-            currencyCode = "PHP",
-            myBalanceMinor = 56_000L,
+            id = "t-kyoto",
+            title = "Kyoto Trip",
+            subtitle = "6 of 8 stops · 4.2 km today",
             status = TripStatus.ACTIVE,
+            coverResId = R.drawable.fushimi_inari,
+            currencyCode = "JPY",
+            dayProgressLabel = "Day 2 of 5",
+            temperatureLabel = "18°C",
+            nextStopLabel = "Next: Fushimi Inari Shrine · 17:45",
+            nextStopEtaLabel = "12 min",
             members = listOf(me, migs, bea, jo)
         ),
         MockTrip(
             id = "t-tokyo",
-            title = "Tokyo & Kyoto",
-            dateLabel = null,
+            title = "Tokyo Weekender",
+            subtitle = "May 14–17 · 12 stops saved",
+            status = TripStatus.UPCOMING,
+            coverResId = R.drawable.tokyo_weekend,
             currencyCode = "JPY",
-            myBalanceMinor = -12_500L,
-            status = TripStatus.PLANNING,
             members = listOf(me, migs, carlo)
         ),
         MockTrip(
-            id = "t-palawan",
-            title = "El Nido",
-            dateLabel = "Aug 14 – 17",
+            id = "t-naoshima",
+            title = "Naoshima Art Island",
+            subtitle = "Jun 2–4 · 7 stops saved",
+            status = TripStatus.UPCOMING,
+            coverResId = R.drawable.naoshima_coast,
+            currencyCode = "JPY",
+            members = listOf(me, bea)
+        ),
+        MockTrip(
+            id = "t-taipei",
+            title = "Taipei Food Run",
+            subtitle = "Jul 11–14 · 9 stops saved",
+            status = TripStatus.UPCOMING,
+            coverResId = R.drawable.taipei_food,
+            currencyCode = "TWD",
+            members = listOf(me, migs, bea, jo)
+        ),
+        MockTrip(
+            id = "t-el-nido",
+            title = "El Nido Getaway",
+            subtitle = "Aug 8–12 · 5 stops saved",
+            status = TripStatus.UPCOMING,
+            coverResId = R.drawable.el_nido_lagoon,
             currencyCode = "PHP",
-            myBalanceMinor = 0L,
+            members = listOf(me, migs, bea, jo)
+        ),
+        MockTrip(
+            id = "t-baguio",
+            title = "Baguio weekend",
+            subtitle = "Oct 2026",
             status = TripStatus.PAST,
+            coverResId = R.drawable.baguio_pine,
+            currencyCode = "PHP",
+            remainingBalanceMinor = 0L,
             members = listOf(me, bea, jo)
+        ),
+        MockTrip(
+            id = "t-seoul",
+            title = "Seoul in spring",
+            subtitle = "Apr 2026",
+            status = TripStatus.PAST,
+            coverResId = R.drawable.seoul_spring,
+            currencyCode = "PHP",
+            remainingBalanceMinor = 32_000L,
+            members = listOf(me, migs, bea)
         )
     )
 }

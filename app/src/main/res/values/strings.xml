@@ -41,15 +41,19 @@
     <string name="env_build_badge">%1$s build</string>
 
     <!-- Trips Home -->
-    <string name="trips_greeting">Your trips</string>
+    <string name="trips_eyebrow">YOUR ITINERARY</string>
+    <string name="trips_title">Trips</string>
+    <string name="trips_new_trip">New trip</string>
+    <string name="trips_active_now">Active now</string>
+    <string name="trips_open">Open</string>
     <string name="trips_upcoming">Upcoming</string>
-    <string name="trips_past">Past trips</string>
-    <string name="trips_dates_tbd">Dates not decided yet</string>
-    <string name="trips_traveler_count">%1$d travelers</string>
-    <string name="trips_solo">Just you</string>
-    <string name="trips_status_planning">Planning</string>
-    <string name="trips_status_active">On the trip</string>
-    <string name="trips_status_past">Ended</string>
+    <string name="trips_planned_count">%1$d planned</string>
+    <string name="trips_show_more_upcoming">Show %1$d more upcoming</string>
+    <string name="trips_show_fewer">Show fewer</string>
+    <string name="trips_past">Past</string>
+    <string name="trips_see_all">See all</string>
+    <string name="trips_all_settled">All settled</string>
+    <string name="trips_amount_left">%1$s left</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

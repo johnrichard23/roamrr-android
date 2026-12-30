@@ -114,10 +114,10 @@ private fun SignedInShell(onSignOut: () -> Unit) {
             RootTab.TRIPS -> TripsHomeScreen(
                 trips = MockData.trips,
                 onCreateTrip = {
-                    scope.launch { snackbarHostState.showSnackbar("Create trip coming next") }
+                    scope.launch { snackbarHostState.showSnackbar("New trip coming next") }
                 },
-                onJoinTrip = {
-                    scope.launch { snackbarHostState.showSnackbar("Join trip coming next") }
+                onSeeAllPast = {
+                    scope.launch { snackbarHostState.showSnackbar("Past trips list coming next") }
                 },
                 onOpenTrip = { trip ->
                     scope.launch { snackbarHostState.showSnackbar("Opened ${trip.title}") }
