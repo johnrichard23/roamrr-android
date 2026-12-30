@@ -63,51 +63,10 @@ private fun SignedInShell(onSignOut: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
-                NavigationBarItem(
-                    selected = selectedTab == RootTab.TRIPS,
-                    onClick = { selectedTab = RootTab.TRIPS },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == RootTab.TRIPS) {
-                                Icons.Filled.Luggage
-                            } else {
-                                Icons.Outlined.Luggage
-                            },
-                            contentDescription = stringResource(R.string.nav_trips)
-                        )
-                    },
-                    label = { Text(stringResource(R.string.nav_trips)) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                    )
-                )
-                NavigationBarItem(
-                    selected = selectedTab == RootTab.SETTINGS,
-                    onClick = { selectedTab = RootTab.SETTINGS },
-                    icon = {
-                        Icon(
-                            imageVector = if (selectedTab == RootTab.SETTINGS) {
-                                Icons.Filled.Tune
-                            } else {
-                                Icons.Outlined.Tune
-                            },
-                            contentDescription = stringResource(R.string.nav_settings)
-                        )
-                    },
-                    label = { Text(stringResource(R.string.nav_settings)) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                    )
-                )
-            }
+            RoamrrBottomBar(
+                selectedTab = selectedTab,
+                onSelectTab = { selectedTab = it }
+            )
         }
     ) { innerPadding ->
         when (selectedTab) {
@@ -131,5 +90,54 @@ private fun SignedInShell(onSignOut: () -> Unit) {
                 modifier = Modifier.padding(innerPadding)
             )
         }
+    }
+}
+
+@Composable
+private fun RoamrrBottomBar(
+    selectedTab: RootTab,
+    onSelectTab: (RootTab) -> Unit
+) {
+    val itemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer
+    )
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
+    ) {
+        NavigationBarItem(
+            selected = selectedTab == RootTab.TRIPS,
+            onClick = { onSelectTab(RootTab.TRIPS) },
+            icon = {
+                Icon(
+                    imageVector = if (selectedTab == RootTab.TRIPS) {
+                        Icons.Filled.Luggage
+                    } else {
+                        Icons.Outlined.Luggage
+                    },
+                    contentDescription = stringResource(R.string.nav_trips)
+                )
+            },
+            label = { Text(stringResource(R.string.nav_trips)) },
+            colors = itemColors
+        )
+        NavigationBarItem(
+            selected = selectedTab == RootTab.SETTINGS,
+            onClick = { onSelectTab(RootTab.SETTINGS) },
+            icon = {
+                Icon(
+                    imageVector = if (selectedTab == RootTab.SETTINGS) {
+                        Icons.Filled.Tune
+                    } else {
+                        Icons.Outlined.Tune
+                    },
+                    contentDescription = stringResource(R.string.nav_settings)
+                )
+            },
+            label = { Text(stringResource(R.string.nav_settings)) },
+            colors = itemColors
+        )
     }
 }

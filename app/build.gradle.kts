@@ -17,21 +17,22 @@ val uatEnv = loadEnvConfig("uat")
 val prodEnv = loadEnvConfig("prod")
 
 val secretsFile = rootProject.file("secrets.properties")
-val secrets = Properties().apply {
-    if (secretsFile.exists()) {
-        secretsFile.inputStream().use(::load)
+val secrets =
+    Properties().apply {
+        if (secretsFile.exists()) {
+            secretsFile.inputStream().use(::load)
+        }
     }
-}
 
-fun secretFor(key: String): String =
-    (secrets.getProperty(key) ?: "").replace("\"", "\\\"")
+fun secretFor(key: String): String = (secrets.getProperty(key) ?: "").replace("\"", "\\\"")
 
 android {
     namespace = "com.roamrr"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 0
-        }
+        version =
+            release(37) {
+                minorApiLevel = 0
+            }
     }
 
     defaultConfig {
@@ -81,7 +82,7 @@ android {
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }

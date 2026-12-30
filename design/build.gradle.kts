@@ -8,9 +8,10 @@ plugins {
 android {
     namespace = "com.roamrr.designsystem"
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 0
-        }
+        version =
+            release(37) {
+                minorApiLevel = 0
+            }
     }
 
     defaultConfig {

@@ -51,80 +51,8 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
-
-        item {
-            Text(
-                text = stringResource(R.string.settings_profile_section),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(RoamrrSpacing.Sm))
-            RoamrrCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    MemberAvatar(
-                        displayName = me.name,
-                        colorIndex = me.colorIndex,
-                        size = 52.dp
-                    )
-                    Spacer(modifier = Modifier.width(RoamrrSpacing.Md))
-                    Column {
-                        Text(
-                            text = me.name,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "PHL · ${me.id.uppercase()}",
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = RoamrrMonoFontFamily),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Text(
-                text = stringResource(R.string.settings_preferences_section),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.height(RoamrrSpacing.Sm))
-            RoamrrCard(modifier = Modifier.fillMaxWidth()) {
-                SettingsValueRow(
-                    label = stringResource(R.string.settings_connected_accounts),
-                    value = "Google"
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
-                )
-                SettingsValueRow(
-                    label = stringResource(R.string.settings_currency),
-                    value = "PHP"
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
-                )
-                SettingsValueRow(
-                    label = stringResource(R.string.settings_language),
-                    value = stringResource(R.string.settings_english)
-                )
-                HorizontalDivider(
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
-                )
-                SettingsValueRow(
-                    label = stringResource(R.string.settings_export_data),
-                    value = ""
-                )
-            }
-        }
-
+        item { TravelerPassSection(me = me) }
+        item { PreferencesSection() }
         item {
             RoamrrButton(
                 text = stringResource(R.string.settings_sign_out),
@@ -132,6 +60,81 @@ fun SettingsScreen(
                 kind = RoamrrButtonKind.Destructive
             )
         }
+    }
+}
+
+@Composable
+private fun TravelerPassSection(me: MockMember) {
+    Text(
+        text = stringResource(R.string.settings_profile_section),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(modifier = Modifier.height(RoamrrSpacing.Sm))
+    RoamrrCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            MemberAvatar(
+                displayName = me.name,
+                colorIndex = me.colorIndex,
+                size = 52.dp
+            )
+            Spacer(modifier = Modifier.width(RoamrrSpacing.Md))
+            Column {
+                Text(
+                    text = me.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = "PHL · ${me.id.uppercase()}",
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = RoamrrMonoFontFamily),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreferencesSection() {
+    Text(
+        text = stringResource(R.string.settings_preferences_section),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(modifier = Modifier.height(RoamrrSpacing.Sm))
+    RoamrrCard(modifier = Modifier.fillMaxWidth()) {
+        SettingsValueRow(
+            label = stringResource(R.string.settings_connected_accounts),
+            value = "Google"
+        )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
+        )
+        SettingsValueRow(
+            label = stringResource(R.string.settings_currency),
+            value = "PHP"
+        )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
+        )
+        SettingsValueRow(
+            label = stringResource(R.string.settings_language),
+            value = stringResource(R.string.settings_english)
+        )
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.padding(vertical = RoamrrSpacing.Md)
+        )
+        SettingsValueRow(
+            label = stringResource(R.string.settings_export_data),
+            value = ""
+        )
     }
 }
 

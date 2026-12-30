@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,6 +45,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.roamrr.R
 import com.roamrr.core.AppEnvironment
 import com.roamrr.designsystem.RoamrrSpacing
@@ -67,23 +67,41 @@ fun WelcomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Full-bleed atmospheric dusk hero extending cleanly behind the sheet's rounded corners
-        Image(
-            painter = painterResource(id = R.drawable.welcome_dusk_hero),
-            contentDescription = stringResource(R.string.auth_hero_image_desc),
-            contentScale = ContentScale.Crop,
+        WelcomeHeroBackdrop(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.78f)
                 .align(Alignment.TopCenter)
         )
 
-        // Top & bottom scrim for WCAG AA contrast
+        Column(modifier = Modifier.fillMaxSize()) {
+            WelcomeHeroCopy(
+                environment = environment,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+            WelcomeAuthSheet(
+                onContinueWithApple = onContinueWithApple,
+                onContinueWithGoogle = onContinueWithGoogle,
+                onContinueWithFacebook = onContinueWithFacebook
+            )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeHeroBackdrop(modifier: Modifier = Modifier) {
+    Box(modifier = modifier) {
+        AsyncImage(
+            model = R.drawable.welcome_dusk_hero,
+            contentDescription = stringResource(R.string.auth_hero_image_desc),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.78f)
-                .align(Alignment.TopCenter)
+                .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         0.0f to Color.Black.copy(alpha = 0.35f),
@@ -92,189 +110,195 @@ fun WelcomeScreen(
                     )
                 )
         )
+    }
+}
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Hero foreground copy pinned directly above the rounded auth sheet
-            Column(
+@Composable
+private fun WelcomeHeroCopy(
+    environment: AppEnvironment,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .statusBarsPadding()
+            .padding(horizontal = RoamrrSpacing.PageMargin)
+            .padding(top = RoamrrSpacing.Sm, bottom = RoamrrSpacing.Xl),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        WelcomeBrandBar(environment = environment)
+
+        Column(verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)) {
+            Text(
+                text = stringResource(R.string.brand_tagline),
+                style = MaterialTheme.typography.displayLarge.copy(lineHeight = 40.sp),
+                color = Color.White
+            )
+            Text(
+                text = stringResource(R.string.auth_hero_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.90f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeBrandBar(environment: AppEnvironment) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .statusBarsPadding()
-                    .padding(horizontal = RoamrrSpacing.PageMargin)
-                    .padding(top = RoamrrSpacing.Sm, bottom = RoamrrSpacing.Xl),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .size(32.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .background(MaterialTheme.colorScheme.primary, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Explore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.brand_wordmark),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White
-                        )
-                    }
-
-                    if (environment != AppEnvironment.PROD) {
-                        Surface(
-                            shape = AuthPillShape,
-                            color = Color.Black.copy(alpha = 0.45f)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.env_build_badge, environment.rawValue.uppercase()),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
-                }
-
-                Column(verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)) {
-                    Text(
-                        text = stringResource(R.string.brand_tagline),
-                        style = MaterialTheme.typography.displayLarge.copy(lineHeight = 40.sp),
-                        color = Color.White
-                    )
-                    Text(
-                        text = stringResource(R.string.auth_hero_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.90f)
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Outlined.Explore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
             }
+            Text(
+                text = stringResource(R.string.brand_wordmark),
+                style = MaterialTheme.typography.titleLarge,
+                color = Color.White
+            )
+        }
 
-            // Overlapping rounded warm paper auth sheet directly over the dusk photo
+        if (environment != AppEnvironment.PROD) {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = AuthSheetShape,
-                color = MaterialTheme.colorScheme.background
+                shape = AuthPillShape,
+                color = Color.Black.copy(alpha = 0.45f)
             ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = RoamrrSpacing.PageMargin)
-                    .padding(top = RoamrrSpacing.Xl, bottom = RoamrrSpacing.Lg),
-                verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Md),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Continue with Apple (prominent dark ink pill)
-                Button(
-                    onClick = onContinueWithApple,
-                    shape = AuthPillShape,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.onSurface,
-                        contentColor = MaterialTheme.colorScheme.background
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(AuthButtonHeight)
-                ) {
-                    Icon(
-                        imageVector = AppleLogoIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(RoamrrSpacing.Sm))
-                    Text(
-                        text = stringResource(R.string.auth_continue_apple),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-
-                // Continue with Google
-                OutlinedButton(
-                    onClick = onContinueWithGoogle,
-                    shape = AuthPillShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(AuthButtonHeight)
-                ) {
-                    Image(
-                        imageVector = GoogleLogoIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(RoamrrSpacing.Sm))
-                    Text(
-                        text = stringResource(R.string.auth_continue_google),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-
-                // Continue with Facebook
-                OutlinedButton(
-                    onClick = onContinueWithFacebook,
-                    shape = AuthPillShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(AuthButtonHeight)
-                ) {
-                    Image(
-                        imageVector = FacebookLogoIcon,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(RoamrrSpacing.Sm))
-                    Text(
-                        text = stringResource(R.string.auth_continue_facebook),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-
-                val legalText = buildAnnotatedString {
-                    append(stringResource(R.string.auth_legal_prefix))
-                    append(" ")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append(stringResource(R.string.auth_terms))
-                    }
-                    append(" ")
-                    append(stringResource(R.string.auth_legal_and))
-                    append(" ")
-                    withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
-                        append(stringResource(R.string.auth_privacy_policy))
-                    }
-                }
                 Text(
-                    text = legalText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = RoamrrSpacing.Xs)
+                    text = stringResource(R.string.env_build_badge, environment.rawValue.uppercase()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun WelcomeAuthSheet(
+    onContinueWithApple: () -> Unit,
+    onContinueWithGoogle: () -> Unit,
+    onContinueWithFacebook: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = AuthSheetShape,
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = RoamrrSpacing.PageMargin)
+                .padding(top = RoamrrSpacing.Xl, bottom = RoamrrSpacing.Lg),
+            verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Md),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Button(
+                onClick = onContinueWithApple,
+                shape = AuthPillShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.background
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(AuthButtonHeight)
+            ) {
+                Icon(
+                    imageVector = AppleLogoIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(RoamrrSpacing.Sm))
+                Text(
+                    text = stringResource(R.string.auth_continue_apple),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+
+            ProviderOutlineButton(
+                label = stringResource(R.string.auth_continue_google),
+                icon = GoogleLogoIcon,
+                onClick = onContinueWithGoogle
+            )
+
+            ProviderOutlineButton(
+                label = stringResource(R.string.auth_continue_facebook),
+                icon = FacebookLogoIcon,
+                onClick = onContinueWithFacebook
+            )
+
+            WelcomeLegalNote()
         }
     }
+}
+
+@Composable
+private fun ProviderOutlineButton(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit
+) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = AuthPillShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(AuthButtonHeight)
+    ) {
+        Image(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(RoamrrSpacing.Sm))
+        Text(text = label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun WelcomeLegalNote() {
+    val legalText = buildAnnotatedString {
+        append(stringResource(R.string.auth_legal_prefix))
+        append(" ")
+        withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
+            append(stringResource(R.string.auth_terms))
+        }
+        append(" ")
+        append(stringResource(R.string.auth_legal_and))
+        append(" ")
+        withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
+            append(stringResource(R.string.auth_privacy_policy))
+        }
+    }
+    Text(
+        text = legalText,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = RoamrrSpacing.Xs)
+    )
 }
 
 private val AppleLogoIcon: ImageVector by lazy {

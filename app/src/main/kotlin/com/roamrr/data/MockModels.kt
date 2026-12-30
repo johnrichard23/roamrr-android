@@ -21,7 +21,7 @@ data class MockTrip(
     val title: String,
     val subtitle: String,
     val status: TripStatus,
-    @DrawableRes val coverResId: Int,
+    @param:DrawableRes val coverResId: Int,
     val currencyCode: String = "PHP",
     val remainingBalanceMinor: Long = 0L,
     val dayProgressLabel: String? = null,
