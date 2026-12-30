@@ -11,8 +11,11 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -96,67 +99,90 @@ private val RoamrrDarkColorScheme: ColorScheme = darkColorScheme(
     onError = Color.White
 )
 
-// Swap FontFamily.Serif / SansSerif for bundled Newsreader & Plus Jakarta Sans in res/font/
-val NewsreaderFontFamily: FontFamily = FontFamily.Serif
-val PlusJakartaSansFontFamily: FontFamily = FontFamily.SansSerif
+@OptIn(ExperimentalTextApi::class)
+private fun variableFontFamily(resId: Int, vararg weights: FontWeight): FontFamily =
+    FontFamily(
+        weights.map { weight ->
+            Font(
+                resId = resId,
+                weight = weight,
+                variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight))
+            )
+        }
+    )
+
+val OutfitFontFamily: FontFamily = variableFontFamily(
+    R.font.outfit,
+    FontWeight.Normal,
+    FontWeight.Medium,
+    FontWeight.SemiBold,
+    FontWeight.Bold
+)
+val DmSansFontFamily: FontFamily = variableFontFamily(
+    R.font.dm_sans,
+    FontWeight.Normal,
+    FontWeight.Medium,
+    FontWeight.SemiBold,
+    FontWeight.Bold
+)
 val RoamrrMonoFontFamily: FontFamily = FontFamily.Monospace
 
 val RoamrrTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = NewsreaderFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = OutfitFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 38.sp,
         lineHeight = 44.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = (-0.6).sp
     ),
     displayMedium = TextStyle(
-        fontFamily = NewsreaderFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = OutfitFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 32.sp,
         lineHeight = 38.sp,
         letterSpacing = (-0.4).sp
     ),
     headlineMedium = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = OutfitFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         lineHeight = 26.sp,
         letterSpacing = (-0.3).sp
     ),
     titleLarge = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
-        fontWeight = FontWeight.Bold,
+        fontFamily = OutfitFontFamily,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
         letterSpacing = (-0.2).sp
     ),
     titleMedium = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
         letterSpacing = (-0.1).sp
     ),
     bodyMedium = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp
     ),
     bodySmall = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 18.sp
     ),
     labelSmall = TextStyle(
-        fontFamily = PlusJakartaSansFontFamily,
+        fontFamily = DmSansFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
         lineHeight = 14.sp,

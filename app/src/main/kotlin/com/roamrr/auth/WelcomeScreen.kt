@@ -253,10 +253,13 @@ fun WelcomeScreen(
 
                 val legalText = buildAnnotatedString {
                     append(stringResource(R.string.auth_legal_prefix))
+                    append(" ")
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                         append(stringResource(R.string.auth_terms))
                     }
+                    append(" ")
                     append(stringResource(R.string.auth_legal_and))
+                    append(" ")
                     withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
                         append(stringResource(R.string.auth_privacy_policy))
                     }
