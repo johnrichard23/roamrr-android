@@ -1,12 +1,14 @@
 package com.roamrr.navigation
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -45,14 +47,17 @@ import com.roamrr.R
 import com.roamrr.auth.WelcomeScreen
 import com.roamrr.core.AppEnvironment
 import com.roamrr.data.CreateTripDraft
+import com.roamrr.data.CreatedTripInvite
 import com.roamrr.data.MockData
 import com.roamrr.data.MockTrip
 import com.roamrr.data.TripStatus
 import com.roamrr.designsystem.RoamrrMotion
 import com.roamrr.settings.SettingsScreen
 import com.roamrr.trips.CreateTripScreen
+import com.roamrr.trips.TripCreatedScreen
 import com.roamrr.trips.TripsHomeScreen
 import kotlinx.coroutines.launch
+import java.security.SecureRandom
 import java.util.UUID
 
 private enum class RootTab {
@@ -80,11 +85,16 @@ fun RoamrrApp(environment: AppEnvironment) {
 private fun SignedInShell(onSignOut: () -> Unit) {
     var selectedTab by rememberSaveable { mutableStateOf(RootTab.TRIPS) }
     var showCreateTrip by rememberSaveable { mutableStateOf(false) }
+    var createdInvite by remember { mutableStateOf<CreatedTripInvite?>(null) }
     val trips = remember { mutableStateListOf<MockTrip>().apply { addAll(MockData.trips) } }
     val tripsSnapshot by remember { derivedStateOf { trips.toList() } }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    val showSnackbar: (String) -> Unit = { msg ->
+        scope.launch { snackbarHostState.showSnackbar(msg) }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -97,41 +107,62 @@ private fun SignedInShell(onSignOut: () -> Unit) {
                 )
             }
         ) { innerPadding ->
-            when (selectedTab) {
-                RootTab.TRIPS -> TripsHomeScreen(
-                    trips = tripsSnapshot,
-                    onCreateTrip = { showCreateTrip = true },
-                    onSeeAllPast = {
-                        scope.launch { snackbarHostState.showSnackbar("Past trips list coming next") }
-                    },
-                    onOpenTrip = { trip ->
-                        scope.launch { snackbarHostState.showSnackbar("Opened ${trip.title}") }
-                    },
-                    modifier = Modifier.padding(innerPadding)
-                )
-
-                RootTab.SETTINGS -> SettingsScreen(
-                    me = MockData.me,
-                    tripCount = trips.size,
-                    appVersion = BuildConfig.VERSION_NAME,
-                    onActionClick = { item ->
-                        scope.launch { snackbarHostState.showSnackbar("$item coming next") }
-                    },
-                    onSignOut = onSignOut,
-                    modifier = Modifier.padding(innerPadding)
-                )
-            }
+            SignedInTabContent(
+                selectedTab = selectedTab,
+                trips = tripsSnapshot,
+                onCreateTrip = { showCreateTrip = true },
+                onShowMessage = showSnackbar,
+                onSignOut = onSignOut,
+                modifier = Modifier.padding(innerPadding)
+            )
         }
 
         CreateTripModalOverlay(
             visible = showCreateTrip,
-            onDismiss = { showCreateTrip = false },
-            onCreateTrip = { draft ->
-                trips.add(0, draft.toMockTrip())
+            createdInvite = createdInvite,
+            onDismiss = {
                 showCreateTrip = false
-                val msg = context.getString(R.string.create_trip_created_snackbar, draft.title)
-                scope.launch { snackbarHostState.showSnackbar(msg) }
+                createdInvite = null
+            },
+            onCreateTrip = { draft ->
+                val newTrip = draft.toMockTrip()
+                trips.add(0, newTrip)
+                if (draft.isGroup) {
+                    createdInvite = CreatedTripInvite(newTrip, generateMockInviteCode())
+                } else {
+                    showCreateTrip = false
+                    showSnackbar(context.getString(R.string.create_trip_created_snackbar, draft.title))
+                }
             }
+        )
+    }
+}
+
+@Composable
+private fun SignedInTabContent(
+    selectedTab: RootTab,
+    trips: List<MockTrip>,
+    onCreateTrip: () -> Unit,
+    onShowMessage: (String) -> Unit,
+    onSignOut: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (selectedTab) {
+        RootTab.TRIPS -> TripsHomeScreen(
+            trips = trips,
+            onCreateTrip = onCreateTrip,
+            onSeeAllPast = { onShowMessage("Past trips list coming next") },
+            onOpenTrip = { trip -> onShowMessage("Opened ${trip.title}") },
+            modifier = modifier
+        )
+
+        RootTab.SETTINGS -> SettingsScreen(
+            me = MockData.me,
+            tripCount = trips.size,
+            appVersion = BuildConfig.VERSION_NAME,
+            onActionClick = { item -> onShowMessage("$item coming next") },
+            onSignOut = onSignOut,
+            modifier = modifier
         )
     }
 }
@@ -176,6 +207,7 @@ private val ModalSheetExit = slideOutVertically(
 @Composable
 private fun CreateTripModalOverlay(
     visible: Boolean,
+    createdInvite: CreatedTripInvite?,
     onDismiss: () -> Unit,
     onCreateTrip: (CreateTripDraft) -> Unit
 ) {
@@ -196,16 +228,43 @@ private fun CreateTripModalOverlay(
     }
 
     AnimatedVisibility(visible = visible, enter = ModalSheetEnter, exit = ModalSheetExit) {
-        CreateTripScreen(
-            onCancel = onDismiss,
-            onCreateTrip = onCreateTrip
-        )
+        AnimatedContent(
+            targetState = createdInvite,
+            transitionSpec = {
+                fadeIn(tween(RoamrrMotion.SheetPresentMs, easing = RoamrrMotion.SheetPresentEasing))
+                    .togetherWith(fadeOut(tween(RoamrrMotion.ReducedFadeMs)))
+            },
+            label = "createTripFlow"
+        ) { ready ->
+            if (ready == null) {
+                CreateTripScreen(
+                    onCancel = onDismiss,
+                    onCreateTrip = onCreateTrip
+                )
+            } else {
+                TripCreatedScreen(
+                    created = ready,
+                    onDone = onDismiss
+                )
+            }
+        }
     }
 }
 
+private const val INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+private const val INVITE_CODE_LENGTH = 8
+private val InviteRandom = SecureRandom()
+
+private fun generateMockInviteCode(): String =
+    buildString(INVITE_CODE_LENGTH) {
+        repeat(INVITE_CODE_LENGTH) {
+            append(INVITE_ALPHABET[InviteRandom.nextInt(INVITE_ALPHABET.length)])
+        }
+    }
+
 private fun CreateTripDraft.toMockTrip(): MockTrip {
     val datePart = dateLabel ?: "Dates not decided yet"
-    val modePart = if (isGroup) "Group trip" else "Solo trip"
+    val modePart = if (isGroup) "With friends" else "Just me"
     return MockTrip(
         id = "t-${UUID.randomUUID()}",
         title = title,

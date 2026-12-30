@@ -39,6 +39,11 @@ data class CreateTripDraft(
     @param:DrawableRes val coverResId: Int
 )
 
+data class CreatedTripInvite(
+    val trip: MockTrip,
+    val inviteCode: String
+)
+
 object MockData {
     val me = MockMember(id = "m-1", name = "Ana Reyes", colorIndex = 0)
 

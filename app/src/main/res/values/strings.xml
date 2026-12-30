@@ -81,4 +81,14 @@
     <string name="create_trip_invite_hint">Invite link &amp; 8-letter code ready after saving</string>
     <string name="create_trip_solo_hint">Solo trip — invite friends anytime later</string>
     <string name="create_trip_created_snackbar">Created %1$s</string>
+
+    <!-- Trip Created -->
+    <string name="trip_created_status">Trip created</string>
+    <string name="trip_created_share_eyebrow">SHARE THIS CODE</string>
+    <string name="trip_created_copy_code">Copy code</string>
+    <string name="trip_created_copied">Copied</string>
+    <string name="trip_created_invite_friends">Invite friends</string>
+    <string name="trip_created_not_now">Not now</string>
+    <string name="trip_created_share_message">Join my Roamrr trip \"%1$s\" with code %2$s</string>
+    <string name="trip_created_share_chooser">Invite friends to trip</string>
 </resources>
