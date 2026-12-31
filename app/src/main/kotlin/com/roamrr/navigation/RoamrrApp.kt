@@ -56,7 +56,9 @@ import com.roamrr.data.CreatedTripInvite
 import com.roamrr.data.MockData
 import com.roamrr.data.MockTrip
 import com.roamrr.data.TripStatus
+import com.roamrr.designsystem.MoneyFormatter
 import com.roamrr.designsystem.RoamrrMotion
+import com.roamrr.money.AddExpenseFlow
 import com.roamrr.money.BalancesScreen
 import com.roamrr.money.BalancesScreenActions
 import com.roamrr.money.ExpensesScreen
@@ -110,6 +112,7 @@ private class SignedInShellState(
 ) {
     var showCreateTrip by mutableStateOf(false)
     var showJoinTrip by mutableStateOf(false)
+    var showAddExpense by mutableStateOf(false)
     var createdInvite by mutableStateOf<CreatedTripInvite?>(null)
     var selectedTrip by mutableStateOf<MockTrip?>(null)
     var activeSection by mutableStateOf<TripSection?>(null)
@@ -163,22 +166,7 @@ private fun SignedInShell(onSignOut: () -> Unit) {
 @Composable
 private fun SignedInOverlays(shellState: SignedInShellState) {
     val context = LocalContext.current
-    TripDetailOverlay(
-        trip = shellState.selectedTrip,
-        onBack = {
-            shellState.activeSection = null
-            shellState.showBalances = false
-            shellState.selectedTrip = null
-        },
-        onOpenBalances = { shellState.showBalances = true },
-        onOpenSection = { section ->
-            when (section) {
-                TripSection.PLAN, TripSection.EXPENSES -> shellState.activeSection = section
-                else -> shellState.showSnackbar("${section.label()} coming next")
-            }
-        },
-        onShowMessage = shellState.showSnackbar
-    )
+    TripDetailOverlay(shellState = shellState)
     TripSectionOverlays(shellState = shellState)
     CreateTripModalOverlay(
         visible = shellState.showCreateTrip,
@@ -265,27 +253,35 @@ private val DetailExit = slideOutHorizontally(
 )
 
 @Composable
-private fun TripDetailOverlay(
-    trip: MockTrip?,
-    onBack: () -> Unit,
-    onOpenBalances: () -> Unit,
-    onOpenSection: (TripSection) -> Unit,
-    onShowMessage: (String) -> Unit
-) {
+private fun TripDetailOverlay(shellState: SignedInShellState) {
+    val trip = shellState.selectedTrip
     var displayedTrip by remember { mutableStateOf(trip) }
     if (trip != null) {
         displayedTrip = trip
     }
-    val actions = remember(onBack, onOpenBalances, onOpenSection, onShowMessage) {
+    val onBack = remember(shellState) {
+        {
+            shellState.activeSection = null
+            shellState.showBalances = false
+            shellState.showAddExpense = false
+            shellState.selectedTrip = null
+        }
+    }
+    val actions = remember(shellState, onBack) {
         TripDetailActions(
             onBack = onBack,
-            onOpenFullMap = { onShowMessage("Full map coming next") },
-            onOpenSettings = { onShowMessage("Trip settings coming next") },
-            onDirections = { onShowMessage("Directions coming next") },
-            onMeetHere = { onShowMessage("Meet here pin coming next") },
-            onOpenBalances = onOpenBalances,
-            onOpenSection = onOpenSection,
-            onAddExpense = { onShowMessage("Add expense coming next") }
+            onOpenFullMap = { shellState.showSnackbar("Full map coming next") },
+            onOpenSettings = { shellState.showSnackbar("Trip settings coming next") },
+            onDirections = { shellState.showSnackbar("Directions coming next") },
+            onMeetHere = { shellState.showSnackbar("Meet here pin coming next") },
+            onOpenBalances = { shellState.showBalances = true },
+            onOpenSection = { section ->
+                when (section) {
+                    TripSection.PLAN, TripSection.EXPENSES -> shellState.activeSection = section
+                    else -> shellState.showSnackbar("${section.label()} coming next")
+                }
+            },
+            onAddExpense = { shellState.showAddExpense = true }
         )
     }
 
@@ -300,6 +296,7 @@ private fun TripDetailOverlay(
 
 @Composable
 private fun TripSectionOverlays(shellState: SignedInShellState) {
+    val context = LocalContext.current
     PlanScreenOverlay(
         trip = shellState.selectedTrip,
         visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.PLAN,
@@ -310,6 +307,7 @@ private fun TripSectionOverlays(shellState: SignedInShellState) {
         trip = shellState.selectedTrip,
         visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.EXPENSES,
         onBack = { shellState.activeSection = null },
+        onAddExpense = { shellState.showAddExpense = true },
         onShowMessage = shellState.showSnackbar
     )
     BalancesScreenOverlay(
@@ -318,6 +316,24 @@ private fun TripSectionOverlays(shellState: SignedInShellState) {
         onBack = { shellState.showBalances = false },
         onShowMessage = shellState.showSnackbar
     )
+    ModalSheetOverlay(
+        visible = shellState.selectedTrip != null && shellState.showAddExpense,
+        onDismiss = { shellState.showAddExpense = false }
+    ) {
+        shellState.selectedTrip?.let { activeTrip ->
+            AddExpenseFlow(
+                trip = activeTrip,
+                onClose = { shellState.showAddExpense = false },
+                onSaveExpense = { draft ->
+                    val formatted = MoneyFormatter.format(draft.amountMinor, draft.currencyCode)
+                    shellState.showAddExpense = false
+                    shellState.showSnackbar(
+                        context.getString(R.string.add_expense_saved_snackbar, draft.description, formatted)
+                    )
+                }
+            )
+        }
+    }
 }
 
 @Composable
@@ -356,17 +372,18 @@ private fun ExpensesScreenOverlay(
     trip: MockTrip?,
     visible: Boolean,
     onBack: () -> Unit,
+    onAddExpense: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     var displayedTrip by remember { mutableStateOf(trip) }
     if (trip != null) {
         displayedTrip = trip
     }
-    val actions = remember(onBack, onShowMessage) {
+    val actions = remember(onBack, onAddExpense, onShowMessage) {
         ExpensesScreenActions(
             onBack = onBack,
             onOpenExpense = { expense -> onShowMessage("${expense.title} receipt coming next") },
-            onAddExpense = { onShowMessage("Add expense coming next") }
+            onAddExpense = onAddExpense
         )
     }
 

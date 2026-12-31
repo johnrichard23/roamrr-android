@@ -182,4 +182,36 @@
     <string name="balances_recorded_payments">Recorded payments</string>
     <string name="balances_recorded_count">Recorded (%1$d)</string>
     <string name="balances_recorded_entry">%1$s paid %2$s · %3$s</string>
+
+    <!-- Add Expense Wizard -->
+    <string name="add_expense_step_label">Step %1$d of 4 · %2$s</string>
+    <string name="add_expense_back_desc">Previous step</string>
+    <string name="add_expense_close_desc">Close add expense</string>
+    <string name="add_expense_delete_digit_desc">Delete digit</string>
+    <string name="add_expense_step1_title">Amount</string>
+    <string name="add_expense_step2_title">Who paid</string>
+    <string name="add_expense_step3_title">Split</string>
+    <string name="add_expense_step4_title">Details</string>
+    <string name="add_expense_how_much">How much was it?</string>
+    <string name="add_expense_currency_auto">%1$s ▾ · Auto rate</string>
+    <string name="add_expense_who_paid_heading">Who paid %1$s?</string>
+    <string name="add_expense_who_paid_subtitle">Select the person who covered this bill.</string>
+    <string name="add_expense_split_heading">How should we split %1$s?</string>
+    <string name="add_expense_split_subtitle">Adjust shares across everyone in the group.</string>
+    <string name="add_expense_adds_up">Adds up to %1$s</string>
+    <string name="add_expense_details_heading">What was it for?</string>
+    <string name="add_expense_summary_pill">%1$s · %2$s paid · %3$s (%4$d)</string>
+    <string name="add_expense_description_label">DESCRIPTION</string>
+    <string name="add_expense_description_default">Ramen night</string>
+    <string name="add_expense_description_placeholder">Dinner, ride, hotel…</string>
+    <string name="add_expense_category_label">CATEGORY</string>
+    <string name="add_expense_date_label">DATE</string>
+    <string name="add_expense_date_default">Thu, Nov 5</string>
+    <string name="add_expense_note_label">NOTE (OPTIONAL)</string>
+    <string name="add_expense_note_placeholder">Add a note for the group…</string>
+    <string name="add_expense_next_who_paid">Next: Who paid →</string>
+    <string name="add_expense_next_split">Next: Split →</string>
+    <string name="add_expense_next_details">Next: Details →</string>
+    <string name="add_expense_save">Save expense ✓</string>
+    <string name="add_expense_saved_snackbar">Saved %1$s · %2$s</string>
 </resources>
