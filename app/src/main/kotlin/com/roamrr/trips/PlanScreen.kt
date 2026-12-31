@@ -33,9 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Button
@@ -222,15 +220,9 @@ private fun PlanTopHeader(
         Button(
             onClick = onAddIdea,
             shape = CircleShape,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             modifier = Modifier.heightIn(min = 40.dp)
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Add,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = stringResource(R.string.plan_add_idea),
                 style = MaterialTheme.typography.labelLarge
@@ -483,23 +475,12 @@ private fun InviteChipButton(onClick: () -> Unit) {
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceVariant
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        Text(
+            text = stringResource(R.string.plan_invite),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.PersonAdd,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(14.dp)
-            )
-            Text(
-                text = stringResource(R.string.plan_invite),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        )
     }
 }
 
@@ -811,14 +792,6 @@ private fun PlanFooterPrimaryButton(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         modifier = modifier.heightIn(min = 48.dp)
     ) {
-        if (!hasDates) {
-            Icon(
-                imageVector = Icons.Outlined.CalendarMonth,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-        }
         Text(
             text = stringResource(
                 if (hasDates) R.string.plan_finalise_itinerary else R.string.plan_set_dates

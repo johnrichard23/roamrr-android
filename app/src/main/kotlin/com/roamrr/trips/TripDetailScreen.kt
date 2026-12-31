@@ -37,12 +37,9 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ConfirmationNumber
-import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -631,12 +628,6 @@ private fun NextUpActionsRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
         ) {
-            Icon(
-                imageVector = Icons.Rounded.NorthEast,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.trip_detail_directions),
                 style = MaterialTheme.typography.labelLarge
@@ -655,13 +646,6 @@ private fun NextUpActionsRow(
                 .weight(1f)
                 .heightIn(min = 48.dp)
         ) {
-            Icon(
-                imageVector = Icons.Outlined.Flag,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.trip_detail_meet_here),
                 style = MaterialTheme.typography.labelLarge
@@ -859,12 +843,6 @@ private fun PinnedAddExpenseFooter(
                     .fillMaxWidth()
                     .heightIn(min = 50.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = stringResource(R.string.action_add_expense),
                     style = MaterialTheme.typography.labelLarge
