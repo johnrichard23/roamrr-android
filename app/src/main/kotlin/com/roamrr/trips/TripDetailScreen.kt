@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +25,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -79,13 +81,13 @@ import com.roamrr.designsystem.RoamrrColors
 import com.roamrr.designsystem.RoamrrShapes
 import com.roamrr.designsystem.RoamrrSpacing
 
-private val MapVisibleHeight = 320.dp
+private val MapVisibleHeight = 296.dp
 private val SheetOverlap = 24.dp
 private val SheetTopShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 private val FooterClearance = 104.dp
 
 private const val ROUTE_VIEWPORT_W = 390f
-private const val ROUTE_VIEWPORT_H = 320f
+private const val ROUTE_VIEWPORT_H = 296f
 private const val MOCK_SPENT_MINOR = 1_248_000L
 private const val MOCK_OWED_MINOR = 56_000L
 private const val MOCK_SPENT_JPY = 12_480L
@@ -212,10 +214,12 @@ private fun TripMapHeader(
     isDark: Boolean,
     actions: TripDetailActions
 ) {
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(MapVisibleHeight + SheetOverlap)
+            .height(statusBarTop + MapVisibleHeight + SheetOverlap)
             .background(MaterialTheme.colorScheme.surfaceVariant)
     ) {
         AsyncImage(
@@ -232,25 +236,29 @@ private fun TripMapHeader(
             )
         }
 
-        WalkingRouteOverlay(
-            routeColor = MaterialTheme.colorScheme.primary,
+        val headerWidth = maxWidth
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(top = statusBarTop)
                 .height(MapVisibleHeight)
-        )
-
-        MapPinsOverlay(
-            maxWidth = maxWidth,
-            stopTitle = stopTitle
-        )
-
-        MapFloatingTopBar(
-            liveCount = liveCount,
-            successColor = successColor,
-            onBack = actions.onBack,
-            onOpenFullMap = actions.onOpenFullMap,
-            onOpenSettings = actions.onOpenSettings
-        )
+        ) {
+            WalkingRouteOverlay(
+                routeColor = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.fillMaxSize()
+            )
+            MapPinsOverlay(
+                maxWidth = headerWidth,
+                stopTitle = stopTitle
+            )
+            MapFloatingTopBar(
+                liveCount = liveCount,
+                successColor = successColor,
+                onBack = actions.onBack,
+                onOpenFullMap = actions.onOpenFullMap,
+                onOpenSettings = actions.onOpenSettings
+            )
+        }
     }
 }
 
@@ -273,15 +281,15 @@ private fun WalkingRouteOverlay(
         val sx = size.width / ROUTE_VIEWPORT_W
         val sy = size.height / ROUTE_VIEWPORT_H
         routePath.reset()
-        routePath.moveTo(102f * sx, 224f * sy)
-        routePath.cubicTo(142f * sx, 204f * sy, 178f * sx, 176f * sy, 224f * sx, 156f * sy)
-        routePath.cubicTo(254f * sx, 143f * sy, 274f * sx, 128f * sy, 294f * sx, 114f * sy)
+        routePath.moveTo(102f * sx, 232f * sy)
+        routePath.cubicTo(142f * sx, 210f * sy, 178f * sx, 182f * sy, 224f * sx, 158f * sy)
+        routePath.cubicTo(254f * sx, 142f * sy, 274f * sx, 126f * sy, 294f * sx, 110f * sy)
         drawPath(
             path = routePath,
             color = routeColor,
             style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round, pathEffect = dashEffect)
         )
-        val origin = Offset(102f * sx, 224f * sy)
+        val origin = Offset(102f * sx, 232f * sy)
         drawCircle(color = routeColor.copy(alpha = 0.2f), radius = userHaloRadiusPx, center = origin)
         drawCircle(color = Color.White, radius = userDotRadiusPx, center = origin)
         drawCircle(
@@ -304,14 +312,14 @@ private fun BoxScope.MapPinsOverlay(
         containerColor = MaterialTheme.colorScheme.onSurface,
         contentColor = MaterialTheme.colorScheme.surface,
         borderColor = borderCol,
-        modifier = Modifier.offset(x = maxWidth * 0.35f, y = 168.dp)
+        modifier = Modifier.offset(x = maxWidth * 0.35f, y = 176.dp)
     )
     FriendMapPin(
         initial = "A",
         containerColor = RoamrrColors.Success,
         contentColor = Color.White,
         borderColor = borderCol,
-        modifier = Modifier.offset(x = maxWidth * 0.52f, y = 132.dp)
+        modifier = Modifier.offset(x = maxWidth * 0.52f, y = 136.dp)
     )
     Surface(
         shape = CircleShape,
@@ -320,7 +328,7 @@ private fun BoxScope.MapPinsOverlay(
         shadowElevation = 4.dp,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(top = 96.dp, end = RoamrrSpacing.PageMargin)
+            .padding(top = 80.dp, end = RoamrrSpacing.PageMargin)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -380,7 +388,6 @@ private fun MapFloatingTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .padding(horizontal = RoamrrSpacing.PageMargin, vertical = RoamrrSpacing.Md)
     ) {
         MapCircleIconButton(
