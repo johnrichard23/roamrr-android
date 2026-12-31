@@ -105,4 +105,28 @@
     <string name="join_trip_preview_meta">Invited by Bea · 4 people</string>
     <string name="join_trip_helper_note">O and 0 look alike — check each letter if a code fails.</string>
     <string name="join_trip_joined_snackbar">Joined %1$s</string>
+
+    <!-- Trip Detail -->
+    <string name="trip_detail_back_desc">Back to Trips</string>
+    <string name="trip_detail_settings_desc">Trip settings and options</string>
+    <string name="trip_detail_map_desc">Editorial coastal map of trip destination</string>
+    <string name="trip_detail_live_full_map">%1$d live · Full map</string>
+    <string name="trip_detail_status_active">On the trip · %1$s · %2$d people</string>
+    <string name="trip_detail_status_upcoming">Upcoming · %1$d people</string>
+    <string name="trip_detail_status_past">Past trip · %1$d people</string>
+    <string name="trip_detail_next_up_eyebrow">NEXT UP · %1$s · IN %2$s</string>
+    <string name="trip_detail_default_stop">Cloud 9 Sunset</string>
+    <string name="trip_detail_default_location">General Luna</string>
+    <string name="trip_detail_default_time">17:45</string>
+    <string name="trip_detail_default_eta">12 MIN</string>
+    <string name="trip_detail_directions">Directions</string>
+    <string name="trip_detail_meet_here">Meet here</string>
+    <string name="trip_detail_spent">Spent %1$s</string>
+    <string name="trip_detail_owed">Owed %1$s</string>
+    <string name="trip_detail_balances">Balances</string>
+    <string name="trip_detail_tab_plan">Plan</string>
+    <string name="trip_detail_tab_expenses">Expenses</string>
+    <string name="trip_detail_tab_bookings">Bookings</string>
+    <string name="trip_detail_tab_people">People (%1$d)</string>
+    <string name="trip_detail_tab_docs">My docs</string>
 </resources>
