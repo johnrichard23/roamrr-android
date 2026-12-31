@@ -60,6 +60,8 @@ import com.roamrr.designsystem.RoamrrMotion
 import com.roamrr.settings.SettingsScreen
 import com.roamrr.trips.CreateTripScreen
 import com.roamrr.trips.JoinTripScreen
+import com.roamrr.trips.PlanScreen
+import com.roamrr.trips.PlanScreenActions
 import com.roamrr.trips.TripCreatedScreen
 import com.roamrr.trips.TripDetailActions
 import com.roamrr.trips.TripDetailScreen
@@ -106,6 +108,7 @@ private class SignedInShellState(
     var showJoinTrip by mutableStateOf(false)
     var createdInvite by mutableStateOf<CreatedTripInvite?>(null)
     var selectedTrip by mutableStateOf<MockTrip?>(null)
+    var activeSection by mutableStateOf<TripSection?>(null)
 }
 
 @Composable
@@ -157,7 +160,23 @@ private fun SignedInOverlays(shellState: SignedInShellState) {
     val context = LocalContext.current
     TripDetailOverlay(
         trip = shellState.selectedTrip,
-        onBack = { shellState.selectedTrip = null },
+        onBack = {
+            shellState.activeSection = null
+            shellState.selectedTrip = null
+        },
+        onOpenSection = { section ->
+            if (section == TripSection.PLAN) {
+                shellState.activeSection = TripSection.PLAN
+            } else {
+                shellState.showSnackbar("${section.label()} coming next")
+            }
+        },
+        onShowMessage = shellState.showSnackbar
+    )
+    PlanScreenOverlay(
+        trip = shellState.selectedTrip,
+        visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.PLAN,
+        onBack = { shellState.activeSection = null },
         onShowMessage = shellState.showSnackbar
     )
     CreateTripModalOverlay(
@@ -248,13 +267,14 @@ private val DetailExit = slideOutHorizontally(
 private fun TripDetailOverlay(
     trip: MockTrip?,
     onBack: () -> Unit,
+    onOpenSection: (TripSection) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
     var displayedTrip by remember { mutableStateOf(trip) }
     if (trip != null) {
         displayedTrip = trip
     }
-    val actions = remember(onBack, onShowMessage) {
+    val actions = remember(onBack, onOpenSection, onShowMessage) {
         TripDetailActions(
             onBack = onBack,
             onOpenFullMap = { onShowMessage("Full map coming next") },
@@ -262,7 +282,7 @@ private fun TripDetailOverlay(
             onDirections = { onShowMessage("Directions coming next") },
             onMeetHere = { onShowMessage("Meet here pin coming next") },
             onOpenBalances = { onShowMessage("Balances coming next") },
-            onOpenSection = { section -> onShowMessage("${section.label()} coming next") },
+            onOpenSection = onOpenSection,
             onAddExpense = { onShowMessage("Add expense coming next") }
         )
     }
@@ -272,6 +292,37 @@ private fun TripDetailOverlay(
     AnimatedVisibility(visible = trip != null, enter = DetailEnter, exit = DetailExit) {
         displayedTrip?.let { current ->
             TripDetailScreen(trip = current, actions = actions)
+        }
+    }
+}
+
+@Composable
+private fun PlanScreenOverlay(
+    trip: MockTrip?,
+    visible: Boolean,
+    onBack: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    var displayedTrip by remember { mutableStateOf(trip) }
+    if (trip != null) {
+        displayedTrip = trip
+    }
+    val actions = remember(onBack, onShowMessage) {
+        PlanScreenActions(
+            onBack = onBack,
+            onAddIdea = { onShowMessage("Add idea coming next") },
+            onSeeAllIdeas = { onShowMessage("All ideas list coming next") },
+            onInvite = { onShowMessage("Invite crew coming next") },
+            onAddActivity = { onShowMessage("Add activity coming next") },
+            onFinaliseItinerary = { onShowMessage("Itinerary finalised") }
+        )
+    }
+
+    BackHandler(enabled = visible, onBack = onBack)
+
+    AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
+        displayedTrip?.let { current ->
+            PlanScreen(trip = current, actions = actions)
         }
     }
 }

@@ -129,4 +129,23 @@
     <string name="trip_detail_tab_bookings">Bookings</string>
     <string name="trip_detail_tab_people">People (%1$d)</string>
     <string name="trip_detail_tab_docs">My docs</string>
+
+    <!-- Plan -->
+    <string name="plan_title">Plan</string>
+    <string name="plan_back_desc">Back to trip</string>
+    <string name="plan_add_idea">Idea</string>
+    <string name="plan_top_voted_ideas">Top voted ideas</string>
+    <string name="plan_all_count">All (%1$d)</string>
+    <string name="plan_voted_summary">%1$d of %2$d voted · Waiting for %3$s</string>
+    <string name="plan_voted_count">%1$d of %2$d voted</string>
+    <string name="plan_waiting_for">Waiting for %1$s</string>
+    <string name="plan_invite">Invite</string>
+    <string name="plan_schedule_by_day">Schedule by day</string>
+    <string name="plan_free_day_hint">Free day — tap + to add from top ideas</string>
+    <string name="plan_no_dates_hint">No dates set yet — set dates to build your daily schedule.</string>
+    <string name="plan_add_activity_desc">Add activity</string>
+    <string name="plan_finalise_itinerary">Finalise itinerary</string>
+    <string name="plan_set_dates">Set dates</string>
+    <string name="plan_attendance_all">All</string>
+    <string name="plan_attendance_optional">Optional</string>
 </resources>
