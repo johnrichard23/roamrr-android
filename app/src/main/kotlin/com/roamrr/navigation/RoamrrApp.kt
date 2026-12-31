@@ -57,6 +57,8 @@ import com.roamrr.data.MockData
 import com.roamrr.data.MockTrip
 import com.roamrr.data.TripStatus
 import com.roamrr.designsystem.RoamrrMotion
+import com.roamrr.money.BalancesScreen
+import com.roamrr.money.BalancesScreenActions
 import com.roamrr.money.ExpensesScreen
 import com.roamrr.money.ExpensesScreenActions
 import com.roamrr.settings.SettingsScreen
@@ -111,6 +113,7 @@ private class SignedInShellState(
     var createdInvite by mutableStateOf<CreatedTripInvite?>(null)
     var selectedTrip by mutableStateOf<MockTrip?>(null)
     var activeSection by mutableStateOf<TripSection?>(null)
+    var showBalances by mutableStateOf(false)
 }
 
 @Composable
@@ -164,8 +167,10 @@ private fun SignedInOverlays(shellState: SignedInShellState) {
         trip = shellState.selectedTrip,
         onBack = {
             shellState.activeSection = null
+            shellState.showBalances = false
             shellState.selectedTrip = null
         },
+        onOpenBalances = { shellState.showBalances = true },
         onOpenSection = { section ->
             when (section) {
                 TripSection.PLAN, TripSection.EXPENSES -> shellState.activeSection = section
@@ -263,6 +268,7 @@ private val DetailExit = slideOutHorizontally(
 private fun TripDetailOverlay(
     trip: MockTrip?,
     onBack: () -> Unit,
+    onOpenBalances: () -> Unit,
     onOpenSection: (TripSection) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
@@ -270,14 +276,14 @@ private fun TripDetailOverlay(
     if (trip != null) {
         displayedTrip = trip
     }
-    val actions = remember(onBack, onOpenSection, onShowMessage) {
+    val actions = remember(onBack, onOpenBalances, onOpenSection, onShowMessage) {
         TripDetailActions(
             onBack = onBack,
             onOpenFullMap = { onShowMessage("Full map coming next") },
             onOpenSettings = { onShowMessage("Trip settings coming next") },
             onDirections = { onShowMessage("Directions coming next") },
             onMeetHere = { onShowMessage("Meet here pin coming next") },
-            onOpenBalances = { onShowMessage("Balances coming next") },
+            onOpenBalances = onOpenBalances,
             onOpenSection = onOpenSection,
             onAddExpense = { onShowMessage("Add expense coming next") }
         )
@@ -304,6 +310,12 @@ private fun TripSectionOverlays(shellState: SignedInShellState) {
         trip = shellState.selectedTrip,
         visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.EXPENSES,
         onBack = { shellState.activeSection = null },
+        onShowMessage = shellState.showSnackbar
+    )
+    BalancesScreenOverlay(
+        trip = shellState.selectedTrip,
+        visible = shellState.selectedTrip != null && shellState.showBalances,
+        onBack = { shellState.showBalances = false },
         onShowMessage = shellState.showSnackbar
     )
 }
@@ -363,6 +375,37 @@ private fun ExpensesScreenOverlay(
     AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
         displayedTrip?.let { current ->
             ExpensesScreen(trip = current, actions = actions)
+        }
+    }
+}
+
+@Composable
+private fun BalancesScreenOverlay(
+    trip: MockTrip?,
+    visible: Boolean,
+    onBack: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    var displayedTrip by remember { mutableStateOf(trip) }
+    if (trip != null) {
+        displayedTrip = trip
+    }
+    val actions = remember(onBack, onShowMessage) {
+        BalancesScreenActions(
+            onBack = onBack,
+            onSettle = { onShowMessage("Record payment coming next") },
+            onRecordTransfer = { transfer ->
+                onShowMessage("Record ${transfer.fromName} → ${transfer.toName} coming next")
+            },
+            onSeeAllRecorded = { onShowMessage("All recorded payments coming next") }
+        )
+    }
+
+    BackHandler(enabled = visible, onBack = onBack)
+
+    AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
+        displayedTrip?.let { current ->
+            BalancesScreen(trip = current, actions = actions)
         }
     }
 }

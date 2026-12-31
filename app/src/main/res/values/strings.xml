@@ -165,4 +165,21 @@
     <string name="expenses_pending_sync">%1$d change waiting to sync</string>
     <string name="expenses_empty_filter">No expenses match your filter.</string>
     <string name="expenses_clear_filters">Clear filters</string>
+
+    <!-- Balances -->
+    <string name="balances_title">Balances</string>
+    <string name="balances_back_desc">Back to trip</string>
+    <string name="balances_settle">Settle</string>
+    <string name="balances_eyebrow">NET BALANCES · SORTED</string>
+    <string name="balances_payments_left">%1$d payments left to square up</string>
+    <string name="balances_you_are_owed">You\'re owed %1$s</string>
+    <string name="balances_axis_owes">%1$s owes</string>
+    <string name="balances_axis_is_owed">is owed %1$s</string>
+    <string name="balances_settle_cta">Settle %1$s → %2$s · %3$s</string>
+    <string name="balances_fastest_way">Fastest way to settle</string>
+    <string name="balances_transfer_row">%1$s → %2$s · %3$s</string>
+    <string name="balances_record">Record</string>
+    <string name="balances_recorded_payments">Recorded payments</string>
+    <string name="balances_recorded_count">Recorded (%1$d)</string>
+    <string name="balances_recorded_entry">%1$s paid %2$s · %3$s</string>
 </resources>
