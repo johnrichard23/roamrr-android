@@ -148,4 +148,21 @@
     <string name="plan_set_dates">Set dates</string>
     <string name="plan_attendance_all">All</string>
     <string name="plan_attendance_optional">Optional</string>
+
+    <!-- Expenses -->
+    <string name="expenses_title">Expenses</string>
+    <string name="expenses_back_desc">Back to trip</string>
+    <string name="expenses_search_placeholder">Search dinners, rides, stays…</string>
+    <string name="expenses_clear_search_desc">Clear search</string>
+    <string name="expenses_filter_all">All</string>
+    <string name="expenses_filter_food">Food</string>
+    <string name="expenses_filter_transit">Transit</string>
+    <string name="expenses_filter_activities">Activities</string>
+    <string name="expenses_filter_stays">Stays</string>
+    <string name="expenses_meta_paid">%1$s · %2$s paid</string>
+    <string name="expenses_delta_lent">%1$s lent</string>
+    <string name="expenses_delta_owe">%1$s owe</string>
+    <string name="expenses_pending_sync">%1$d change waiting to sync</string>
+    <string name="expenses_empty_filter">No expenses match your filter.</string>
+    <string name="expenses_clear_filters">Clear filters</string>
 </resources>

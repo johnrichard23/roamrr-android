@@ -57,6 +57,8 @@ import com.roamrr.data.MockData
 import com.roamrr.data.MockTrip
 import com.roamrr.data.TripStatus
 import com.roamrr.designsystem.RoamrrMotion
+import com.roamrr.money.ExpensesScreen
+import com.roamrr.money.ExpensesScreenActions
 import com.roamrr.settings.SettingsScreen
 import com.roamrr.trips.CreateTripScreen
 import com.roamrr.trips.JoinTripScreen
@@ -165,20 +167,14 @@ private fun SignedInOverlays(shellState: SignedInShellState) {
             shellState.selectedTrip = null
         },
         onOpenSection = { section ->
-            if (section == TripSection.PLAN) {
-                shellState.activeSection = TripSection.PLAN
-            } else {
-                shellState.showSnackbar("${section.label()} coming next")
+            when (section) {
+                TripSection.PLAN, TripSection.EXPENSES -> shellState.activeSection = section
+                else -> shellState.showSnackbar("${section.label()} coming next")
             }
         },
         onShowMessage = shellState.showSnackbar
     )
-    PlanScreenOverlay(
-        trip = shellState.selectedTrip,
-        visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.PLAN,
-        onBack = { shellState.activeSection = null },
-        onShowMessage = shellState.showSnackbar
-    )
+    TripSectionOverlays(shellState = shellState)
     CreateTripModalOverlay(
         visible = shellState.showCreateTrip,
         createdInvite = shellState.createdInvite,
@@ -297,6 +293,22 @@ private fun TripDetailOverlay(
 }
 
 @Composable
+private fun TripSectionOverlays(shellState: SignedInShellState) {
+    PlanScreenOverlay(
+        trip = shellState.selectedTrip,
+        visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.PLAN,
+        onBack = { shellState.activeSection = null },
+        onShowMessage = shellState.showSnackbar
+    )
+    ExpensesScreenOverlay(
+        trip = shellState.selectedTrip,
+        visible = shellState.selectedTrip != null && shellState.activeSection == TripSection.EXPENSES,
+        onBack = { shellState.activeSection = null },
+        onShowMessage = shellState.showSnackbar
+    )
+}
+
+@Composable
 private fun PlanScreenOverlay(
     trip: MockTrip?,
     visible: Boolean,
@@ -323,6 +335,34 @@ private fun PlanScreenOverlay(
     AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
         displayedTrip?.let { current ->
             PlanScreen(trip = current, actions = actions)
+        }
+    }
+}
+
+@Composable
+private fun ExpensesScreenOverlay(
+    trip: MockTrip?,
+    visible: Boolean,
+    onBack: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    var displayedTrip by remember { mutableStateOf(trip) }
+    if (trip != null) {
+        displayedTrip = trip
+    }
+    val actions = remember(onBack, onShowMessage) {
+        ExpensesScreenActions(
+            onBack = onBack,
+            onOpenExpense = { expense -> onShowMessage("${expense.title} receipt coming next") },
+            onAddExpense = { onShowMessage("Add expense coming next") }
+        )
+    }
+
+    BackHandler(enabled = visible, onBack = onBack)
+
+    AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
+        displayedTrip?.let { current ->
+            ExpensesScreen(trip = current, actions = actions)
         }
     }
 }
