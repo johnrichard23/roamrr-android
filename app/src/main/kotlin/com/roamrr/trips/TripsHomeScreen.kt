@@ -67,6 +67,7 @@ private val ThumbShape = RoundedCornerShape(12.dp)
 fun TripsHomeScreen(
     trips: List<MockTrip>,
     onCreateTrip: () -> Unit,
+    onJoinTrip: () -> Unit,
     onSeeAllPast: () -> Unit,
     onOpenTrip: (MockTrip) -> Unit,
     modifier: Modifier = Modifier
@@ -91,7 +92,7 @@ fun TripsHomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Md)
     ) {
-        item(key = "top_bar") { TripsTopBar(onCreateTrip = onCreateTrip) }
+        item(key = "top_bar") { TripsTopBar(onCreateTrip = onCreateTrip, onJoinTrip = onJoinTrip) }
         item(key = "heading") { TripsPageHeading() }
 
         if (activeTrip != null) {
@@ -131,7 +132,10 @@ fun TripsHomeScreen(
 }
 
 @Composable
-private fun TripsTopBar(onCreateTrip: () -> Unit) {
+private fun TripsTopBar(
+    onCreateTrip: () -> Unit,
+    onJoinTrip: () -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -160,6 +164,36 @@ private fun TripsTopBar(onCreateTrip: () -> Unit) {
                 text = stringResource(R.string.brand_wordmark),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        TripsTopBarActions(
+            onJoinTrip = onJoinTrip,
+            onCreateTrip = onCreateTrip
+        )
+    }
+}
+
+@Composable
+private fun TripsTopBarActions(
+    onJoinTrip: () -> Unit,
+    onCreateTrip: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)
+    ) {
+        Surface(
+            onClick = onJoinTrip,
+            shape = PillShape,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Text(
+                text = stringResource(R.string.trips_join),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
             )
         }
 

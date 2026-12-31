@@ -43,6 +43,7 @@
     <!-- Trips Home -->
     <string name="trips_eyebrow">YOUR ITINERARY</string>
     <string name="trips_title">Trips</string>
+    <string name="trips_join">Join</string>
     <string name="trips_new_trip">New trip</string>
     <string name="trips_active_now">Active now</string>
     <string name="trips_open">Open</string>
@@ -91,4 +92,17 @@
     <string name="trip_created_not_now">Not now</string>
     <string name="trip_created_share_message">Join my Roamrr trip \"%1$s\" with code %2$s</string>
     <string name="trip_created_share_chooser">Invite friends to trip</string>
+
+    <!-- Join Trip -->
+    <string name="join_trip_title">Join a trip</string>
+    <string name="join_trip_heading">Got an invite?</string>
+    <string name="join_trip_subtitle">Paste a code or a full Roamrr link.</string>
+    <string name="join_trip_placeholder">SAGA2026</string>
+    <string name="join_trip_paste">Paste</string>
+    <string name="join_trip_clipboard_detected">Detected code from clipboard · %1$s</string>
+    <string name="join_trip_found_badge">Trip found</string>
+    <string name="join_trip_preview_title">Sagada weekend</string>
+    <string name="join_trip_preview_meta">Invited by Bea · 4 people</string>
+    <string name="join_trip_helper_note">O and 0 look alike — check each letter if a code fails.</string>
+    <string name="join_trip_joined_snackbar">Joined %1$s</string>
 </resources>
