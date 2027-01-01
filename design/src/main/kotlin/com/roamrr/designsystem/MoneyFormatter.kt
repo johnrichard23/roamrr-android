@@ -23,6 +23,16 @@ object MoneyFormatter {
         "GBP" to "£"
     )
 
+    /** Returns the minor-unit decimal exponent for [currencyCode] (e.g. 0 for JPY/KRW, 2 for PHP/USD). */
+    fun exponentFor(currencyCode: String): Int = defaultExponents[currencyCode.uppercase()] ?: 2
+
+    /** Returns the minor-unit multiplier for 1 major unit of [currencyCode] (e.g. 1 for KRW, 100 for PHP). */
+    fun minorUnitScale(currencyCode: String): Long {
+        var scale = 1L
+        repeat(exponentFor(currencyCode)) { scale *= 10L }
+        return scale
+    }
+
     /**
      * Formats [amountMinor] in [currencyCode]. When [showSign] is true, positive amounts
      * include `+` and negative amounts use the typographic minus sign `−`.

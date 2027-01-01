@@ -84,7 +84,7 @@ data class BalancesScreenActions(
 )
 
 private fun mockBalancesForCurrency(currencyCode: String): List<MockMemberBalance> {
-    val scale = if (currencyCode.equals("JPY", ignoreCase = true)) 1L else 100L
+    val scale = MoneyFormatter.minorUnitScale(currencyCode)
     return listOf(
         MockMemberBalance("You", 560L * scale),
         MockMemberBalance("Bea", 240L * scale),
@@ -94,12 +94,38 @@ private fun mockBalancesForCurrency(currencyCode: String): List<MockMemberBalanc
     )
 }
 
-private fun mockTransfersForCurrency(currencyCode: String): List<MockSettlementTransfer> {
-    val scale = if (currencyCode.equals("JPY", ignoreCase = true)) 1L else 100L
+internal fun mockTransfersForCurrency(currencyCode: String): List<MockSettlementTransfer> {
+    val scale = MoneyFormatter.minorUnitScale(currencyCode)
     return listOf(
         MockSettlementTransfer("Mia", "You", 560L * scale, isPrimary = true),
         MockSettlementTransfer("Leo", "Bea", 240L * scale, isPrimary = false)
     )
+}
+
+private fun applyRecordedPaymentsToBalances(
+    base: List<MockMemberBalance>,
+    recorded: List<RecordedPaymentDraft>
+): List<MockMemberBalance> {
+    if (recorded.isEmpty()) return base
+    return base.map { member ->
+        val delta = recorded.sumOf { payment ->
+            when (member.name) {
+                payment.fromName -> payment.amountMinor
+                payment.toName -> -payment.amountMinor
+                else -> 0L
+            }
+        }
+        member.copy(netMinor = member.netMinor + delta)
+    }
+}
+
+private fun filterRemainingTransfers(
+    base: List<MockSettlementTransfer>,
+    recorded: List<RecordedPaymentDraft>
+): List<MockSettlementTransfer> {
+    if (recorded.isEmpty()) return base
+    val settledPairs = recorded.map { it.fromName to it.toName }.toSet()
+    return base.filterNot { (it.fromName to it.toName) in settledPairs }
 }
 
 @Immutable
@@ -121,16 +147,22 @@ private data class BarTrackColors(
 @Composable
 fun BalancesScreen(
     trip: MockTrip,
+    recordedPayments: List<RecordedPaymentDraft>,
     actions: BalancesScreenActions,
     modifier: Modifier = Modifier
 ) {
     val currency = trip.currencyCode
-    val scale = if (currency.equals("JPY", ignoreCase = true)) 1L else 100L
-    val balances = remember(currency) { mockBalancesForCurrency(currency) }
-    val transfers = remember(currency) { mockTransfersForCurrency(currency) }
+    val scale = MoneyFormatter.minorUnitScale(currency)
+    val balances = remember(currency, recordedPayments) {
+        applyRecordedPaymentsToBalances(mockBalancesForCurrency(currency), recordedPayments)
+    }
+    val transfers = remember(currency, recordedPayments) {
+        filterRemainingTransfers(mockTransfersForCurrency(currency), recordedPayments)
+    }
     val successColor = if (isSystemInDarkTheme()) RoamrrColors.SuccessDarkText else RoamrrColors.Success
-    val userNetFormatted = remember(balances, currency) {
-        MoneyFormatter.format(balances.first().netMinor, currency, showSign = true)
+    val userNetMinor = balances.first().netMinor
+    val userNetFormatted = remember(userNetMinor, currency) {
+        MoneyFormatter.format(userNetMinor, currency, showSign = userNetMinor != 0L)
     }
     val chartSpec = remember(balances, scale, currency, successColor) {
         BalanceChartSpec(balances, AXIS_MAX_UNITS * scale, currency, successColor)
@@ -141,37 +173,27 @@ fun BalancesScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        BalancesTopBar(onBack = actions.onBack, onSettle = actions.onSettle)
+        BalancesTopBar(canSettle = transfers.isNotEmpty(), onBack = actions.onBack, onSettle = actions.onSettle)
         Column(
             verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Xl),
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(
-                    start = RoamrrSpacing.PageMargin,
-                    end = RoamrrSpacing.PageMargin,
-                    top = RoamrrSpacing.Lg,
-                    bottom = RoamrrSpacing.Section
-                )
+                .padding(horizontal = RoamrrSpacing.PageMargin, vertical = RoamrrSpacing.Lg)
                 .navigationBarsPadding()
         ) {
-            HeroBalanceSummary(
-                paymentsLeft = transfers.size,
-                userNetFormatted = userNetFormatted,
-                successColor = successColor
-            )
+            HeroBalanceSummary(transfers.size, userNetMinor, userNetFormatted, successColor)
             DivergingBalanceChartCard(
                 spec = chartSpec,
-                primaryTransfer = transfers.first(),
-                onSettlePrimary = { actions.onRecordTransfer(transfers.first()) }
+                primaryTransfer = transfers.firstOrNull(),
+                onSettlePrimary = { transfers.firstOrNull()?.let(actions.onRecordTransfer) }
             )
-            FastestWayToSettleSection(
-                transfers = transfers,
-                currencyCode = currency,
-                onRecordTransfer = actions.onRecordTransfer
-            )
+            if (transfers.isNotEmpty()) {
+                FastestWayToSettleSection(transfers, currency, actions.onRecordTransfer)
+            }
             RecordedPaymentsSection(
-                amountFormatted = MoneyFormatter.format(1200L * scale, currency),
+                recordedPayments = recordedPayments,
+                fallbackAmountFormatted = MoneyFormatter.format(1200L * scale, currency),
                 successColor = successColor,
                 onSeeAll = actions.onSeeAllRecorded
             )
@@ -181,6 +203,7 @@ fun BalancesScreen(
 
 @Composable
 private fun BalancesTopBar(
+    canSettle: Boolean,
     onBack: () -> Unit,
     onSettle: () -> Unit
 ) {
@@ -190,12 +213,7 @@ private fun BalancesTopBar(
         modifier = Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(
-                start = RoamrrSpacing.PageMargin,
-                end = RoamrrSpacing.PageMargin,
-                top = RoamrrSpacing.Md,
-                bottom = RoamrrSpacing.Sm
-            )
+            .padding(horizontal = RoamrrSpacing.PageMargin, vertical = RoamrrSpacing.Md)
     ) {
         Surface(
             onClick = onBack,
@@ -220,6 +238,7 @@ private fun BalancesTopBar(
         )
         Surface(
             onClick = onSettle,
+            enabled = canSettle,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceVariant,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -232,7 +251,11 @@ private fun BalancesTopBar(
                 Text(
                     text = stringResource(R.string.balances_settle),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = if (canSettle) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
                 )
             }
         }
@@ -242,6 +265,7 @@ private fun BalancesTopBar(
 @Composable
 private fun HeroBalanceSummary(
     paymentsLeft: Int,
+    userNetMinor: Long,
     userNetFormatted: String,
     successColor: Color
 ) {
@@ -252,7 +276,11 @@ private fun HeroBalanceSummary(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = stringResource(R.string.balances_payments_left, paymentsLeft),
+            text = if (paymentsLeft == 0) {
+                stringResource(R.string.balances_all_squared_up)
+            } else {
+                stringResource(R.string.balances_payments_left, paymentsLeft)
+            },
             style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -273,7 +301,11 @@ private fun HeroBalanceSummary(
                         .background(successColor)
                 )
                 Text(
-                    text = stringResource(R.string.balances_you_are_owed, userNetFormatted),
+                    text = if (userNetMinor == 0L) {
+                        stringResource(R.string.balances_you_are_settled)
+                    } else {
+                        stringResource(R.string.balances_you_are_owed, userNetFormatted)
+                    },
                     style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                     color = successColor
                 )
@@ -285,12 +317,9 @@ private fun HeroBalanceSummary(
 @Composable
 private fun DivergingBalanceChartCard(
     spec: BalanceChartSpec,
-    primaryTransfer: MockSettlementTransfer,
+    primaryTransfer: MockSettlementTransfer?,
     onSettlePrimary: () -> Unit
 ) {
-    val primaryAmount = remember(primaryTransfer.amountMinor, spec.currencyCode) {
-        MoneyFormatter.format(primaryTransfer.amountMinor, spec.currencyCode)
-    }
     Surface(
         shape = RoamrrShapes.large,
         color = MaterialTheme.colorScheme.surface,
@@ -305,23 +334,28 @@ private fun DivergingBalanceChartCard(
                 DivergingBalanceRows(spec = spec)
                 BalanceAxisFooter(axisMaxMinor = spec.axisMaxMinor, currencyCode = spec.currencyCode)
             }
-            Button(
-                onClick = onSettlePrimary,
-                shape = CircleShape,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-            ) {
-                Text(
-                    text = stringResource(
-                        R.string.balances_settle_cta,
-                        primaryTransfer.fromName,
-                        primaryTransfer.toName,
-                        primaryAmount
-                    ),
-                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
-                )
+            if (primaryTransfer != null) {
+                val primaryAmount = remember(primaryTransfer.amountMinor, spec.currencyCode) {
+                    MoneyFormatter.format(primaryTransfer.amountMinor, spec.currencyCode)
+                }
+                Button(
+                    onClick = onSettlePrimary,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.balances_settle_cta,
+                            primaryTransfer.fromName,
+                            primaryTransfer.toName,
+                            primaryAmount
+                        ),
+                        style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum")
+                    )
+                }
             }
         }
     }
@@ -533,10 +567,22 @@ private fun FastestWayToSettleSection(
 
 @Composable
 private fun RecordedPaymentsSection(
-    amountFormatted: String,
+    recordedPayments: List<RecordedPaymentDraft>,
+    fallbackAmountFormatted: String,
     successColor: Color,
     onSeeAll: () -> Unit
 ) {
+    val latest = recordedPayments.firstOrNull()
+    val entryLabel = if (latest != null) {
+        stringResource(R.string.balances_recorded_entry, latest.fromName, latest.toName, latest.method)
+    } else {
+        stringResource(R.string.balances_recorded_entry, "Sam", "You", "GCash")
+    }
+    val entryAmount = if (latest != null) {
+        MoneyFormatter.format(latest.amountMinor, latest.currencyCode)
+    } else {
+        fallbackAmountFormatted
+    }
     Column(verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Sm)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -557,7 +603,7 @@ private fun RecordedPaymentsSection(
                     .padding(horizontal = 4.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = stringResource(R.string.balances_recorded_count, 3),
+                    text = stringResource(R.string.balances_recorded_count, 3 + recordedPayments.size),
                     style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -569,12 +615,19 @@ private fun RecordedPaymentsSection(
                 )
             }
         }
-        RecordedPaymentCard(amountFormatted = amountFormatted, successColor = successColor)
+        RecordedPaymentCard(
+            entryLabel = entryLabel,
+            note = latest?.note.orEmpty(),
+            amountFormatted = entryAmount,
+            successColor = successColor
+        )
     }
 }
 
 @Composable
 private fun RecordedPaymentCard(
+    entryLabel: String,
+    note: String,
     amountFormatted: String,
     successColor: Color
 ) {
@@ -602,13 +655,24 @@ private fun RecordedPaymentCard(
                     tint = successColor,
                     modifier = Modifier.size(18.dp)
                 )
-                Text(
-                    text = stringResource(R.string.balances_recorded_entry, "Sam", "You", "GCash"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Column {
+                    Text(
+                        text = entryLabel,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (note.isNotBlank()) {
+                        Text(
+                            text = note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
             Spacer(modifier = Modifier.width(RoamrrSpacing.Md))
             Text(

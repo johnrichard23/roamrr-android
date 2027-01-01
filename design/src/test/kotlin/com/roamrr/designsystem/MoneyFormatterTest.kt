@@ -26,4 +26,13 @@ class MoneyFormatterTest {
     fun formatsZeroWithoutSign() {
         assertEquals("₱0.00", MoneyFormatter.format(0L, "PHP", showSign = true))
     }
+
+    @Test
+    fun computesMinorUnitScaleFromCurrencyExponent() {
+        assertEquals(1L, MoneyFormatter.minorUnitScale("JPY"))
+        assertEquals(1L, MoneyFormatter.minorUnitScale("KRW"))
+        assertEquals(1L, MoneyFormatter.minorUnitScale("VND"))
+        assertEquals(100L, MoneyFormatter.minorUnitScale("PHP"))
+        assertEquals(1_000L, MoneyFormatter.minorUnitScale("KWD"))
+    }
 }
