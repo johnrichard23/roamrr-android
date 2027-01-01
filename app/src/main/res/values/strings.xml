@@ -214,4 +214,17 @@
     <string name="add_expense_next_details">Next: Details →</string>
     <string name="add_expense_save">Save expense ✓</string>
     <string name="add_expense_saved_snackbar">Saved %1$s · %2$s</string>
+
+    <!-- Record Payment -->
+    <string name="record_payment_title">Record payment</string>
+    <string name="record_payment_eyebrow">SETTLEMENT VOUCHER</string>
+    <string name="record_payment_clears_balance">Clears balance with %1$s</string>
+    <string name="record_payment_method">Method</string>
+    <string name="record_payment_date">Date</string>
+    <string name="record_payment_date_default">Nov 5, 2026</string>
+    <string name="record_payment_note">Note</string>
+    <string name="record_payment_note_placeholder">Add optional note…</string>
+    <string name="record_payment_trust_line">Roamrr only records this. No money moves through the app.</string>
+    <string name="record_payment_mark_paid">Mark as paid</string>
+    <string name="record_payment_recorded_snackbar">Recorded %1$s → %2$s · %3$s (%4$s)</string>
 </resources>
