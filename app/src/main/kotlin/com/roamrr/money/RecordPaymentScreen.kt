@@ -59,16 +59,22 @@ import com.roamrr.designsystem.MoneyFormatter
 import com.roamrr.designsystem.RoamrrColors
 import com.roamrr.designsystem.RoamrrShapes
 import com.roamrr.designsystem.RoamrrSpacing
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private val PaymentMethods = listOf("GCash", "Cash", "Bank transfer", "E-wallet")
+private val VoucherDateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
 
 @Immutable
 data class RecordedPaymentDraft(
+    val tripId: String,
     val fromName: String,
     val toName: String,
     val amountMinor: Long,
     val currencyCode: String,
     val method: String,
+    val dateLabel: String,
     val note: String
 )
 
@@ -77,26 +83,39 @@ private data class VoucherState(
     val transfer: MockSettlementTransfer,
     val amountFormatted: String,
     val method: String,
+    val dateLabel: String,
     val note: String,
     val successColor: Color
 )
 
+@Immutable
+data class RecordPaymentRequest(
+    val tripId: String,
+    val transfer: MockSettlementTransfer,
+    val currencyCode: String,
+    val isDismissing: Boolean = false
+)
+
 @Composable
 fun RecordPaymentScreen(
-    transfer: MockSettlementTransfer,
-    currencyCode: String,
+    request: RecordPaymentRequest,
     onCancel: () -> Unit,
     onMarkAsPaid: (RecordedPaymentDraft) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val transfer = request.transfer
+    val currencyCode = request.currencyCode
     var methodIndex by remember(transfer) { mutableIntStateOf(0) }
     var note by remember(transfer) { mutableStateOf("") }
+    var hasSubmitted by remember(transfer) { mutableStateOf(false) }
+    val dateLabel = remember(transfer) { LocalDate.now().format(VoucherDateFormatter) }
     val amountFormatted = remember(transfer.amountMinor, currencyCode) {
         MoneyFormatter.format(transfer.amountMinor, currencyCode)
     }
     val successColor = if (isSystemInDarkTheme()) RoamrrColors.SuccessDarkText else RoamrrColors.Success
     val currentMethod = PaymentMethods[methodIndex]
-    val voucherState = VoucherState(transfer, amountFormatted, currentMethod, note, successColor)
+    val voucherState = VoucherState(transfer, amountFormatted, currentMethod, dateLabel, note, successColor)
+    val canSubmit = !hasSubmitted && !request.isDismissing
 
     Column(
         modifier = modifier
@@ -121,17 +140,23 @@ fun RecordPaymentScreen(
         }
 
         RecordPaymentFooter(
+            enabled = canSubmit,
             onMarkAsPaid = {
-                onMarkAsPaid(
-                    RecordedPaymentDraft(
-                        fromName = transfer.fromName,
-                        toName = transfer.toName,
-                        amountMinor = transfer.amountMinor,
-                        currencyCode = currencyCode,
-                        method = currentMethod,
-                        note = note.trim()
+                if (!hasSubmitted && !request.isDismissing) {
+                    hasSubmitted = true
+                    onMarkAsPaid(
+                        RecordedPaymentDraft(
+                            tripId = request.tripId,
+                            fromName = transfer.fromName,
+                            toName = transfer.toName,
+                            amountMinor = transfer.amountMinor,
+                            currencyCode = currencyCode,
+                            method = currentMethod,
+                            dateLabel = dateLabel,
+                            note = note.trim()
+                        )
                     )
-                )
+                }
             }
         )
     }
@@ -192,6 +217,7 @@ private fun SettlementVoucherCard(
             VoucherPerforationDivider()
             VoucherLowerStub(
                 method = state.method,
+                dateLabel = state.dateLabel,
                 note = state.note,
                 onCycleMethod = onCycleMethod,
                 onNoteChange = onNoteChange
@@ -298,7 +324,7 @@ private fun VoucherPersonChip(
                 .background(containerColor)
         ) {
             Text(
-                text = name.first().uppercase(),
+                text = name.trim().firstOrNull()?.uppercase() ?: "?",
                 style = MaterialTheme.typography.labelSmall,
                 color = contentColor
             )
@@ -357,6 +383,7 @@ private fun VoucherPerforationDivider() {
 @Composable
 private fun VoucherLowerStub(
     method: String,
+    dateLabel: String,
     note: String,
     onCycleMethod: () -> Unit,
     onNoteChange: (String) -> Unit
@@ -408,7 +435,7 @@ private fun VoucherLowerStub(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = stringResource(R.string.record_payment_date_default),
+                text = dateLabel,
                 style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -463,7 +490,10 @@ private fun VoucherNoteRow(
 }
 
 @Composable
-private fun RecordPaymentFooter(onMarkAsPaid: () -> Unit) {
+private fun RecordPaymentFooter(
+    enabled: Boolean,
+    onMarkAsPaid: () -> Unit
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RoamrrSpacing.Md),
@@ -487,6 +517,7 @@ private fun RecordPaymentFooter(onMarkAsPaid: () -> Unit) {
         )
         Button(
             onClick = onMarkAsPaid,
+            enabled = enabled,
             shape = CircleShape,
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
             modifier = Modifier

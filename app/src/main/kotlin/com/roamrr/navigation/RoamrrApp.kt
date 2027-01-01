@@ -64,7 +64,10 @@ import com.roamrr.money.BalancesScreenActions
 import com.roamrr.money.ExpensesScreen
 import com.roamrr.money.ExpensesScreenActions
 import com.roamrr.money.MockSettlementTransfer
+import com.roamrr.money.RecordPaymentRequest
 import com.roamrr.money.RecordPaymentScreen
+import com.roamrr.money.RecordedPaymentDraft
+import com.roamrr.money.mockTransfersForCurrency
 import com.roamrr.settings.SettingsScreen
 import com.roamrr.trips.CreateTripScreen
 import com.roamrr.trips.JoinTripScreen
@@ -120,6 +123,7 @@ private class SignedInShellState(
     var activeSection by mutableStateOf<TripSection?>(null)
     var showBalances by mutableStateOf(false)
     var pendingPayment by mutableStateOf<MockSettlementTransfer?>(null)
+    val recordedPayments = mutableStateListOf<RecordedPaymentDraft>()
 }
 
 @Composable
@@ -315,28 +319,27 @@ private fun TripSectionOverlays(shellState: SignedInShellState) {
         onShowMessage = shellState.showSnackbar
     )
     BalancesScreenOverlay(
-        trip = shellState.selectedTrip,
-        visible = shellState.selectedTrip != null && shellState.showBalances,
-        onBack = { shellState.showBalances = false },
-        onRecordTransfer = { transfer -> shellState.pendingPayment = transfer },
-        onShowMessage = shellState.showSnackbar
+        shellState = shellState
     )
     RecordPaymentOverlay(
         trip = shellState.selectedTrip,
         transfer = shellState.pendingPayment,
         onDismiss = { shellState.pendingPayment = null },
         onRecorded = { draft ->
-            val formatted = MoneyFormatter.format(draft.amountMinor, draft.currencyCode)
-            shellState.pendingPayment = null
-            shellState.showSnackbar(
-                context.getString(
-                    R.string.record_payment_recorded_snackbar,
-                    draft.fromName,
-                    draft.toName,
-                    formatted,
-                    draft.method
+            if (shellState.pendingPayment != null) {
+                shellState.recordedPayments.add(0, draft)
+                shellState.pendingPayment = null
+                val formatted = MoneyFormatter.format(draft.amountMinor, draft.currencyCode)
+                shellState.showSnackbar(
+                    context.getString(
+                        R.string.record_payment_recorded_snackbar,
+                        draft.fromName,
+                        draft.toName,
+                        formatted,
+                        draft.method
+                    )
                 )
-            )
+            }
         }
     )
     ModalSheetOverlay(
@@ -420,24 +423,30 @@ private fun ExpensesScreenOverlay(
 }
 
 @Composable
-private fun BalancesScreenOverlay(
-    trip: MockTrip?,
-    visible: Boolean,
-    onBack: () -> Unit,
-    onRecordTransfer: (MockSettlementTransfer) -> Unit,
-    onShowMessage: (String) -> Unit
-) {
+private fun BalancesScreenOverlay(shellState: SignedInShellState) {
+    val trip = shellState.selectedTrip
+    val visible = trip != null && shellState.showBalances
     var displayedTrip by remember { mutableStateOf(trip) }
     if (trip != null) {
         displayedTrip = trip
     }
-    val actions = remember(onBack, onRecordTransfer, onShowMessage, displayedTrip?.currencyCode) {
-        val scale = if (displayedTrip?.currencyCode.equals("JPY", ignoreCase = true)) 1L else 100L
+    val tripPayments by remember(shellState, displayedTrip?.id) {
+        derivedStateOf {
+            val id = displayedTrip?.id
+            if (id == null) emptyList() else shellState.recordedPayments.filter { it.tripId == id }
+        }
+    }
+    val onBack = remember(shellState) { { shellState.showBalances = false } }
+    val actions = remember(shellState, displayedTrip?.currencyCode, tripPayments) {
+        val currency = displayedTrip?.currencyCode ?: "PHP"
+        val settledPairs = tripPayments.map { it.fromName to it.toName }.toSet()
+        val nextTransfer = mockTransfersForCurrency(currency)
+            .firstOrNull { (it.fromName to it.toName) !in settledPairs }
         BalancesScreenActions(
             onBack = onBack,
-            onSettle = { onRecordTransfer(MockSettlementTransfer("Mia", "You", 560L * scale, true)) },
-            onRecordTransfer = onRecordTransfer,
-            onSeeAllRecorded = { onShowMessage("All recorded payments coming next") }
+            onSettle = { nextTransfer?.let { shellState.pendingPayment = it } },
+            onRecordTransfer = { transfer -> shellState.pendingPayment = transfer },
+            onSeeAllRecorded = { shellState.showSnackbar("All recorded payments coming next") }
         )
     }
 
@@ -445,7 +454,7 @@ private fun BalancesScreenOverlay(
 
     AnimatedVisibility(visible = visible, enter = DetailEnter, exit = DetailExit) {
         displayedTrip?.let { current ->
-            BalancesScreen(trip = current, actions = actions)
+            BalancesScreen(trip = current, recordedPayments = tripPayments, actions = actions)
         }
     }
 }
@@ -455,20 +464,27 @@ private fun RecordPaymentOverlay(
     trip: MockTrip?,
     transfer: MockSettlementTransfer?,
     onDismiss: () -> Unit,
-    onRecorded: (com.roamrr.money.RecordedPaymentDraft) -> Unit
+    onRecorded: (RecordedPaymentDraft) -> Unit
 ) {
     var displayedTransfer by remember { mutableStateOf(transfer) }
     if (transfer != null) {
         displayedTransfer = transfer
     }
-    ModalSheetOverlay(visible = trip != null && transfer != null, onDismiss = onDismiss) {
+    val isActive = trip != null && transfer != null
+    ModalSheetOverlay(visible = isActive, onDismiss = onDismiss) {
         val currentTransfer = displayedTransfer
         if (trip != null && currentTransfer != null) {
             RecordPaymentScreen(
-                transfer = currentTransfer,
-                currencyCode = trip.currencyCode,
+                request = RecordPaymentRequest(
+                    tripId = trip.id,
+                    transfer = currentTransfer,
+                    currencyCode = trip.currencyCode,
+                    isDismissing = !isActive
+                ),
                 onCancel = onDismiss,
-                onMarkAsPaid = onRecorded
+                onMarkAsPaid = { draft ->
+                    if (isActive) onRecorded(draft)
+                }
             )
         }
     }

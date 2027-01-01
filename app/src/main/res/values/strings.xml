@@ -172,7 +172,9 @@
     <string name="balances_settle">Settle</string>
     <string name="balances_eyebrow">NET BALANCES · SORTED</string>
     <string name="balances_payments_left">%1$d payments left to square up</string>
+    <string name="balances_all_squared_up">All squared up</string>
     <string name="balances_you_are_owed">You\'re owed %1$s</string>
+    <string name="balances_you_are_settled">You\'re settled up</string>
     <string name="balances_axis_owes">%1$s owes</string>
     <string name="balances_axis_is_owed">is owed %1$s</string>
     <string name="balances_settle_cta">Settle %1$s → %2$s · %3$s</string>
@@ -221,7 +223,6 @@
     <string name="record_payment_clears_balance">Clears balance with %1$s</string>
     <string name="record_payment_method">Method</string>
     <string name="record_payment_date">Date</string>
-    <string name="record_payment_date_default">Nov 5, 2026</string>
     <string name="record_payment_note">Note</string>
     <string name="record_payment_note_placeholder">Add optional note…</string>
     <string name="record_payment_trust_line">Roamrr only records this. No money moves through the app.</string>
